@@ -172,6 +172,11 @@ triggers a rebuild.
 10. On failure: capture the last 150 log lines, restore the previous image tag,
     mark `error`, and never delete the DB or volumes.
 
+Set `repo.manage: false` when the VPS already has the source but cannot fetch it
+(the Phase A live four). The provisioner then skips fetch/reset, reads the local
+SHA, and reuses the current image when it matches; use it only as an explicit,
+temporary exception.
+
 ## 6. Shared databases
 
 `deploy/fleet-db.compose.yml` starts:
@@ -261,6 +266,16 @@ TOKEN=$(cat /opt/fleet/secrets/admin-token)
 curl -s -H "X-Admin-Token: $TOKEN" http://127.0.0.1:8010/_fleet/status
 ```
 
+### Live Phase A (2026-12-02)
+
+The fleet runs as `fleet-gatekeeper-gatekeeper-1` on `127.0.0.1:8010`; the four
+live projects are up and return 200. The old per-project gatekeepers are stopped
+for rollback and their old public ports are free. The dashboard was rebuilt in
+place and reads the fleet API. Backups:
+`/opt/fleet/backups/pre-fleet-20261202-063327`; dashboard admin password:
+`/opt/fleet/secrets/dashboard-admin-password` (root-only). The four live entries
+use `repo.manage: false` until the VPS Git credentials are fixed.
+
 ## 10. Local development and tests
 
 ```bash
@@ -326,7 +341,12 @@ no containers.
   database.
 - Project containers are not privileged; compose overrides set limits.
 - Secrets are generated per project in `/opt/fleet/secrets` and never logged.
+- The live dashboard admin password is in
+  `/opt/fleet/secrets/dashboard-admin-password` (root-only); rotate any
+  credential that appeared in diagnostics.
 - Keep Cloudflare Access on `dashboard.`, `n8n.`, and `mail.`.
+- VPS Git access uses a read-only token or deploy key; never embed it in a
+  remote or the registry.
 
 ## 14. Failure handling
 
@@ -336,6 +356,7 @@ no containers.
 | Health fails | Roll back to the previous image tag, state `error` if rollback fails |
 | Gatekeeper restarts | Startup reconciliation adopts running healthy stacks; stale states reset |
 | Stopping race | Requests during `stopping` are queued and re-woken |
+| Stale provisioning lock | Locks carry a fleet instance id; a lock left by a previous process is reclaimed on the next attempt. A failed provision records `error` so the next request retries. |
 | Queue full | 503 with a retry message; no unbounded queue |
 | Disk pressure | Janitor reports/removes old tags and build cache; never `image prune -a` or `volume prune` |
 
