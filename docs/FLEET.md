@@ -160,7 +160,10 @@ triggers a rebuild.
 1. `git fetch --prune`, `git reset --hard origin/<branch>`, `git clean -fd` for
    the project repo and any `extraPaths` (skipped in local mode).
 2. Regenerate `env.file` from the template + generated secrets + DB env +
-   overrides + demo env. The file is written atomically (0600).
+   overrides + demo env. The file is written atomically (0644): it is mounted
+   into the container, and the app process usually runs as a non-root user
+   (`www-data`), which cannot read a root-only `0600` file. Secret *files* in
+   `/opt/fleet/secrets` stay `0600`.
 3. For shared DBs: ensure the engine is running, create the role/database
    idempotently, and inject `DATABASE_URL`/`DB_*`/`MONGODB_URI`.
 4. Decide whether to build by image existence + repo SHA + strategy.
