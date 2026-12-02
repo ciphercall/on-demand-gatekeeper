@@ -2,7 +2,7 @@
   "slug": "hms-hospital",
   "name": "HMS Hospital Management",
   "tier": "demo",
-  "enabled": true,
+  "enabled": false,
   "hostnames": [
     "hms-hospital.ciphercall.dev"
   ],
