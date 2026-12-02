@@ -15,7 +15,8 @@
   "publicUrl": "https://gazi.ciphercall.dev",
   "repo": {
     "path": "gazi-portfolio",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
     "file": "deploy/docker-compose.yml",

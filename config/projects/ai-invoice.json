@@ -35,7 +35,8 @@
   "publicUrl": "https://invoice.ciphercall.dev",
   "repo": {
     "path": "ai-invoice-po-matching",
-    "branch": "master"
+    "branch": "master",
+    "manage": false
   },
   "compose": {
     "file": "docker-compose.yml",

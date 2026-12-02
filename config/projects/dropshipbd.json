@@ -17,7 +17,8 @@
     "path": "dropship_deploy",
     "branch": "master",
     "shaPath": "dropship_backend",
-    "extraPaths": ["dropship_backend", "dropship_storefront", "dropship_admin"]
+    "extraPaths": ["dropship_backend", "dropship_storefront", "dropship_admin"],
+    "manage": false
   },
   "compose": {
     "file": "docker-compose.yml",

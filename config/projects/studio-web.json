@@ -20,7 +20,8 @@
   "publicUrl": "https://ciphercall.dev",
   "repo": {
     "path": "studio-web",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
     "file": "deploy/docker-compose.yml",
