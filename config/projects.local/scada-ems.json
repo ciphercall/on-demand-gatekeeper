@@ -1,0 +1,97 @@
+{
+  "slug": "scada-ems",
+  "name": "SCADA Energy Management",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "scada-ems.local"
+  ],
+  "routes": [
+    {
+      "hostname": "scada-ems.local",
+      "upstreamPort": 8101,
+      "readyUrl": "http://127.0.0.1:8101/"
+    }
+  ],
+  "publicUrl": "http://scada-ems.local:8010",
+  "repo": {
+    "path": "scada_control_center",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
+    "projectName": "scada-ems",
+    "service": "app",
+    "cwd": "deploy/fleet"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "scada-ems/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "scada-ems",
+    "timeoutMs": 900000
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/fleet/.env.example",
+    "generated": [
+      "NEXTAUTH_SECRET",
+      "AUTH_SECRET"
+    ],
+    "overrides": {
+      "NEXTAUTH_URL": "http://scada-ems.local:8010",
+      "NEXTAUTH_URL_INTERNAL": "http://127.0.0.1:8101",
+      "AUTH_TRUST_HOST": "true",
+      "NODE_ENV": "production"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8101/login",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8101/login",
+      "http://127.0.0.1:8101/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "scada_ems_demo",
+    "user": "scada_ems_demo",
+    "migrate": "npx prisma migrate deploy",
+    "seed": "npx prisma db seed",
+    "service": "app",
+    "seedMode": "if-empty",
+    "env": {
+      "DATABASE_URL": "mysql://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}",
+      "DB_CONNECTION": "mysql",
+      "DB_HOST": "${dbHost}",
+      "DB_PORT": "${dbPort}",
+      "DB_DATABASE": "${dbName}",
+      "DB_USERNAME": "${dbUser}",
+      "DB_PASSWORD": "${dbPassword}"
+    }
+  },
+  "resources": {
+    "memoryMb": 768,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 300,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    ".fleet-logs/access/scada-ems.log"
+  ]
+}

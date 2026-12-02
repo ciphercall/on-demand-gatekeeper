@@ -1,0 +1,86 @@
+{
+  "slug": "hms-hospital",
+  "name": "HMS Hospital Management",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "hms-hospital.local"
+  ],
+  "routes": [
+    {
+      "hostname": "hms-hospital.local",
+      "upstreamPort": 8100,
+      "readyUrl": "http://127.0.0.1:8100/"
+    }
+  ],
+  "publicUrl": "http://hms-hospital.local:8010",
+  "repo": {
+    "path": "hms",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
+    "projectName": "hms-hospital",
+    "service": "app",
+    "cwd": "deploy/fleet"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "hms-hospital/app",
+      "hms-hospital/web"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "hms-hospital",
+    "timeoutMs": 1800000
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/fleet/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {
+      "APP_URL": "http://hms-hospital.local:8010",
+      "ASSET_URL": "http://hms-hospital.local:8010"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8100/login",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8100/",
+      "http://127.0.0.1:8100/login"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "hms_hospital_demo",
+    "user": "hms_hospital_demo",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1536,
+    "cpus": 1.5
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 600,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log"
+    }
+  },
+  "logSources": [
+    ".fleet-logs/access/hms-hospital.log"
+  ]
+}

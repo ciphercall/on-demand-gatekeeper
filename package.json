@@ -16,6 +16,7 @@
     "validate:registry": "node scripts/validate-registry.js",
     "seed:registry": "node scripts/seed-registry.js",
     "init:db": "node scripts/init-fleet-db.js",
+    "local:seed": "node scripts/make-local-projects.js",
     "local:test": "node scripts/local-fleet-test.js",
     "local:live": "node scripts/local-live-test.js",
     "service:install": "node service-install.js",

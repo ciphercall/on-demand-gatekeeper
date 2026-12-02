@@ -1,0 +1,75 @@
+{
+  "slug": "dxg-agency",
+  "name": "DXG Agency Website",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "dxg-agency.local"
+  ],
+  "routes": [
+    {
+      "hostname": "dxg-agency.local",
+      "upstreamPort": 8102,
+      "readyUrl": "http://127.0.0.1:8102/"
+    }
+  ],
+  "publicUrl": "http://dxg-agency.local:8010",
+  "repo": {
+    "path": "dxg-website",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
+    "projectName": "dxg-agency",
+    "service": "app",
+    "cwd": "deploy/fleet"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "dxg-agency/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "dxg-agency",
+    "timeoutMs": 600000
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/fleet/.env.example",
+    "generated": [],
+    "overrides": {
+      "NEXT_PUBLIC_SITE_URL": "http://dxg-agency.local:8010",
+      "NODE_ENV": "production"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8102/",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8102/"
+    ]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 512,
+    "cpus": 0.5
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 180,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true"
+    }
+  },
+  "logSources": [
+    ".fleet-logs/access/dxg-agency.log"
+  ]
+}
