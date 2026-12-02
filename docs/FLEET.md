@@ -177,6 +177,12 @@ Set `repo.manage: false` when the VPS already has the source but cannot fetch it
 SHA, and reuses the current image when it matches; use it only as an explicit,
 temporary exception.
 
+For managed projects, place a fine-grained read-only GitHub token at
+`/opt/fleet/secrets/github-token` (mode `0600`). The provisioner injects it into
+the Git child process with `GIT_CONFIG_*` so both `https://github.com/` and
+`git@github.com:` remotes are rewritten to authenticated HTTPS; the token is
+never written to a remote or `.git/config`, and errors are redacted.
+
 ## 6. Shared databases
 
 `deploy/fleet-db.compose.yml` starts:
