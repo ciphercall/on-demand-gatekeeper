@@ -1,0 +1,22 @@
+{
+  "slug": "on-demand-gatekeeper",
+  "name": "On-Demand Gatekeeper",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "on-demand-gatekeeper.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://on-demand-gatekeeper.ciphercall.dev",
+  "showcase": {
+    "kind": "tooling",
+    "summary": "The always-on fleet gatekeeper that wakes, proxies, and sleeps this portfolio on demand.",
+    "stack": [
+      "Node.js",
+      "Docker",
+      "HTTP proxy"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

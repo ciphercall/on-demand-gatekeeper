@@ -1,0 +1,78 @@
+{
+  "slug": "fishmeaqua",
+  "name": "FishMeAqua",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "fishmeaqua.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "fishmeaqua.ciphercall.dev",
+      "upstreamPort": 8106,
+      "readyUrl": "http://127.0.0.1:8106/"
+    }
+  ],
+  "publicUrl": "https://fishmeaqua.ciphercall.dev",
+  "repo": {
+    "path": "fishmeaqua.com",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "fishmeaqua",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "fishmeaqua/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "fishmeaqua"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8106/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8106/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "fishmeaqua_demo",
+    "user": "fishmeaqua_demo",
+    "service": "app",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/fishmeaqua.log"
+  ]
+}

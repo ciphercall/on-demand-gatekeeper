@@ -1,0 +1,23 @@
+{
+  "slug": "dental-tooth-segmenter",
+  "name": "Dental Tooth Segmenter",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "dental-tooth-segmenter.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://dental-tooth-segmenter.ciphercall.dev",
+  "showcase": {
+    "kind": "desktop",
+    "summary": "Desktop 3D dental mesh annotation and tooth-region segmentation tool.",
+    "stack": [
+      "Python",
+      "Tkinter",
+      "trimesh",
+      "pyglet"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

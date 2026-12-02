@@ -1,0 +1,91 @@
+{
+  "slug": "ai-invoice",
+  "name": "AI Invoice PO Matching",
+  "tier": "live",
+  "enabled": true,
+  "pinned": true,
+  "hostnames": [
+    "invoice.ciphercall.dev",
+    "invoice-api.ciphercall.dev",
+    "n8n.ciphercall.dev",
+    "mail.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "invoice.ciphercall.dev",
+      "upstreamPort": 5175,
+      "readyUrl": "http://127.0.0.1:5175/"
+    },
+    {
+      "hostname": "invoice-api.ciphercall.dev",
+      "upstreamPort": 8080,
+      "readyUrl": "http://127.0.0.1:8080/up"
+    },
+    {
+      "hostname": "n8n.ciphercall.dev",
+      "upstreamPort": 5678,
+      "readyUrl": "http://127.0.0.1:5678/"
+    },
+    {
+      "hostname": "mail.ciphercall.dev",
+      "upstreamPort": 8029,
+      "readyUrl": "http://127.0.0.1:8029/"
+    }
+  ],
+  "publicUrl": "https://invoice.ciphercall.dev",
+  "repo": {
+    "path": "ai-invoice-po-matching",
+    "branch": "master"
+  },
+  "compose": {
+    "file": "docker-compose.yml",
+    "envFile": ".env",
+    "fleetOverride": "docker-compose.fleet.yml",
+    "projectName": "ai-invoice-po-matching",
+    "service": "backend",
+    "cwd": "."
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": ["ai-invoice/backend", "ai-invoice/frontend"],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "ai-invoice"
+  },
+  "env": {
+    "manage": false
+  },
+  "health": {
+    "url": "http://127.0.0.1:8080/up",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:5175/",
+      "http://127.0.0.1:8080/up",
+      "http://127.0.0.1:5678/",
+      "http://127.0.0.1:8029/"
+    ]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "service": "backend",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1536,
+    "cpus": 1.5
+  },
+  "idleTimeoutMs": 18000000,
+  "estimatedBuildSeconds": 240,
+  "logSources": ["/opt/fleet/logs/access/ai-invoice.log"],
+  "local": {
+    "hostnames": ["invoice.local"],
+    "routes": [
+      {
+        "hostname": "invoice.local",
+        "upstreamPort": 5175,
+        "readyUrl": "http://127.0.0.1:5175/"
+      }
+    ],
+    "publicUrl": "http://invoice.local:8010"
+  }
+}

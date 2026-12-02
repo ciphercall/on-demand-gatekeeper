@@ -1,0 +1,15 @@
+{
+  "slug": "sample-showcase",
+  "name": "Sample Showcase Fixture",
+  "tier": "showcase",
+  "enabled": true,
+  "hostnames": ["sample-showcase.local"],
+  "publicUrl": "http://sample-showcase.local:8010",
+  "showcase": {
+    "kind": "tooling",
+    "summary": "A static showcase fixture served by the fleet router.",
+    "stack": ["HTML", "Node.js"],
+    "screenshots": []
+  },
+  "logSources": []
+}

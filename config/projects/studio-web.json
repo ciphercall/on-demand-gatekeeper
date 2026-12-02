@@ -1,0 +1,83 @@
+{
+  "slug": "studio-web",
+  "name": "Studio (company profile)",
+  "tier": "live",
+  "enabled": true,
+  "pinned": true,
+  "hostnames": ["ciphercall.dev", "www.ciphercall.dev"],
+  "routes": [
+    {
+      "hostname": "ciphercall.dev",
+      "upstreamPort": 8028,
+      "readyUrl": "http://127.0.0.1:8028/healthz"
+    },
+    {
+      "hostname": "www.ciphercall.dev",
+      "upstreamPort": 8028,
+      "readyUrl": "http://127.0.0.1:8028/healthz"
+    }
+  ],
+  "publicUrl": "https://ciphercall.dev",
+  "repo": {
+    "path": "studio-web",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "studio-web",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-sha-change",
+    "images": ["studio-web/app"],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "studio-web"
+  },
+  "env": {
+    "manage": false,
+    "overrides": {
+      "AUTH_COOKIE_SECURE": "true",
+      "SITE_URL": "https://ciphercall.dev"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8028/api/health",
+    "expectStatus": 200,
+    "readyUrls": ["http://127.0.0.1:8028/healthz"]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "migrate": ["npx", "prisma", "migrate", "deploy"],
+    "service": "app",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1536,
+    "cpus": 1.5
+  },
+  "idleTimeoutMs": 18000000,
+  "estimatedBuildSeconds": 240,
+  "logSources": ["/opt/fleet/logs/access/studio-web.log"],
+  "local": {
+    "hostnames": ["studio.local"],
+    "routes": [
+      {
+        "hostname": "studio.local",
+        "upstreamPort": 8028,
+        "readyUrl": "http://127.0.0.1:8028/healthz"
+      }
+    ],
+    "publicUrl": "http://studio.local:8010",
+    "env": {
+      "manage": false,
+      "overrides": {
+        "AUTH_COOKIE_SECURE": "false",
+        "SITE_URL": "http://studio.local:8010"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "slug": "floating-print",
+  "name": "Floating Print",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "floating-print.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://floating-print.ciphercall.dev",
+  "showcase": {
+    "kind": "desktop",
+    "summary": "Native Windows floating print utility for quick document and label printing.",
+    "stack": [
+      "C++",
+      "Win32",
+      "CMake"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

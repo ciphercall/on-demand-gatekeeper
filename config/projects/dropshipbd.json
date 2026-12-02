@@ -1,0 +1,81 @@
+{
+  "slug": "dropshipbd",
+  "name": "DropshipBD",
+  "tier": "live",
+  "enabled": true,
+  "pinned": true,
+  "hostnames": ["dropship.ciphercall.dev"],
+  "routes": [
+    {
+      "hostname": "dropship.ciphercall.dev",
+      "upstreamPort": 8025,
+      "readyUrl": "http://127.0.0.1:8025/healthz"
+    }
+  ],
+  "publicUrl": "https://dropship.ciphercall.dev",
+  "repo": {
+    "path": "dropship_deploy",
+    "branch": "master",
+    "shaPath": "dropship_backend",
+    "extraPaths": ["dropship_backend", "dropship_storefront", "dropship_admin"]
+  },
+  "compose": {
+    "file": "docker-compose.yml",
+    "envFile": ".env",
+    "fleetOverride": "docker-compose.fleet.yml",
+    "projectName": "dropship",
+    "service": "api",
+    "cwd": "."
+  },
+  "build": {
+    "strategy": "on-sha-change",
+    "images": ["dropship/api", "dropship/storefront", "dropship/web"],
+    "gitShaArg": "DROPSHIP_GIT_SHA",
+    "imagePrefix": "dropship"
+  },
+  "env": {
+    "manage": false,
+    "overrides": {
+      "APP_URL": "https://dropship.ciphercall.dev",
+      "STOREFRONT_URL": "https://dropship.ciphercall.dev",
+      "TRUSTED_PROXIES": "*"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8025/api/v1/health",
+    "expectStatus": 200,
+    "readyUrls": ["http://127.0.0.1:8025/healthz"]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "service": "api",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 2048,
+    "cpus": 2
+  },
+  "idleTimeoutMs": 18000000,
+  "estimatedBuildSeconds": 300,
+  "logSources": ["/opt/fleet/logs/access/dropshipbd.log"],
+  "local": {
+    "hostnames": ["dropship.local"],
+    "routes": [
+      {
+        "hostname": "dropship.local",
+        "upstreamPort": 8025,
+        "readyUrl": "http://127.0.0.1:8025/healthz"
+      }
+    ],
+    "publicUrl": "http://dropship.local:8010",
+    "env": {
+      "manage": false,
+      "overrides": {
+        "APP_URL": "http://dropship.local:8010",
+        "STOREFRONT_URL": "http://dropship.local:8010",
+        "TRUSTED_PROXIES": "*"
+      }
+    }
+  }
+}

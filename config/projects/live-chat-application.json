@@ -1,0 +1,23 @@
+{
+  "slug": "live-chat-application",
+  "name": "Live Chat Application",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "live-chat-application.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://live-chat-application.ciphercall.dev",
+  "showcase": {
+    "kind": "web",
+    "summary": "Real-time chat and presence platform with WebRTC calling and socket-based messaging.",
+    "stack": [
+      "Node.js",
+      "WebRTC",
+      "Socket.IO",
+      "MongoDB"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

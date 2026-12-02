@@ -1,0 +1,84 @@
+{
+  "slug": "zkteco-attendance",
+  "name": "ZKTeco Attendance Automation",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "zkteco-attendance.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "zkteco-attendance.ciphercall.dev",
+      "upstreamPort": 8111,
+      "readyUrl": "http://127.0.0.1:8111/"
+    }
+  ],
+  "publicUrl": "https://zkteco-attendance.ciphercall.dev",
+  "repo": {
+    "path": "zkteco-Automation-management-PPHL",
+    "branch": "main",
+    "shaPath": "zkteco-Automation-management-PPHL",
+    "extraPaths": [
+      "zkteco-adms-api"
+    ]
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "zkteco-attendance",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "zkteco-attendance/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "zkteco-attendance"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8111/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8111/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres17",
+    "name": "zkteco_attendance_demo",
+    "user": "zkteco_attendance_demo",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/zkteco-attendance.log"
+  ]
+}

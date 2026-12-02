@@ -1,0 +1,25 @@
+{
+  "slug": "nuvista-inspection",
+  "name": "Nuvista Vision Inspection",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "nuvista-inspection.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://nuvista-inspection.ciphercall.dev",
+  "showcase": {
+    "kind": "desktop",
+    "summary": "Desktop machine-vision inspection HMI with a Tauri shell and Python sidecar.",
+    "stack": [
+      "Tauri",
+      "React",
+      "Rust",
+      "Python",
+      "OpenCV",
+      "MongoDB"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

@@ -1,0 +1,75 @@
+{
+  "slug": "cinematic-video-engine",
+  "name": "Cinematic Video Engine",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "cinematic-video-engine.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "cinematic-video-engine.ciphercall.dev",
+      "upstreamPort": 8112,
+      "readyUrl": "http://127.0.0.1:8112/"
+    }
+  ],
+  "publicUrl": "https://cinematic-video-engine.ciphercall.dev",
+  "repo": {
+    "path": "cinematic-video-engine",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "docker/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "cinematic-video-engine",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "cinematic-video-engine/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "cinematic-video-engine"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8112/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8112/"
+    ]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/cinematic-video-engine.log"
+  ]
+}

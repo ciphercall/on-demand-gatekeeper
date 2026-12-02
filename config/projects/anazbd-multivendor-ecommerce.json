@@ -1,0 +1,22 @@
+{
+  "slug": "anazbd-multivendor-ecommerce",
+  "name": "AnazBD Multivendor Ecommerce",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "anazbd-multivendor-ecommerce.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://anazbd-multivendor-ecommerce.ciphercall.dev",
+  "showcase": {
+    "kind": "web",
+    "summary": "Multivendor marketplace with vendor onboarding, catalog, and order settlement.",
+    "stack": [
+      "Laravel",
+      "PHP",
+      "MySQL"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

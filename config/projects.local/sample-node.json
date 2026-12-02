@@ -1,0 +1,67 @@
+{
+  "slug": "sample-node",
+  "name": "Sample Node Fixture",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": ["sample-node.local"],
+  "routes": [
+    {
+      "hostname": "sample-node.local",
+      "upstreamPort": 8190,
+      "readyUrl": "http://127.0.0.1:8190/"
+    }
+  ],
+  "publicUrl": "http://sample-node.local:8010",
+  "repo": {
+    "path": "on-demand-gatekeeper/test/fixtures/sample-node",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "docker-compose.yml",
+    "envFile": ".env",
+    "fleetOverride": "docker-compose.fleet.yml",
+    "projectName": "sample-node",
+    "service": "app",
+    "cwd": "."
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": ["sample-node/app"],
+    "imagePrefix": "sample-node"
+  },
+  "env": {
+    "manage": true,
+    "template": ".env.example",
+    "generated": ["APP_SECRET"],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8190/health",
+    "expectStatus": 200,
+    "readyUrls": ["http://127.0.0.1:8190/"]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "sample_node_demo",
+    "user": "sample_node_demo",
+    "migrate": "node migrate.js",
+    "seed": "node seed.js",
+    "seedMode": "if-empty",
+    "service": "app"
+  },
+  "resources": {
+    "memoryMb": 256,
+    "cpus": 0.5
+  },
+  "idleTimeoutMs": 30000,
+  "estimatedBuildSeconds": 30,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true"
+    }
+  },
+  "logSources": []
+}

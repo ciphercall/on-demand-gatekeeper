@@ -1,0 +1,21 @@
+{
+  "slug": "rocket-launcher-ota",
+  "name": "Rocket Launcher OTA",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "rocket-launcher-ota.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://rocket-launcher-ota.ciphercall.dev",
+  "showcase": {
+    "kind": "tooling",
+    "summary": "OTA release pipeline that publishes signed APK manifests and update metadata.",
+    "stack": [
+      "PowerShell",
+      "GitHub API"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

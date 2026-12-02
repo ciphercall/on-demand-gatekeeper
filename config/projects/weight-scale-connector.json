@@ -1,0 +1,23 @@
+{
+  "slug": "weight-scale-connector",
+  "name": "Weight Scale Connector",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "weight-scale-connector.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://weight-scale-connector.ciphercall.dev",
+  "showcase": {
+    "kind": "desktop",
+    "summary": "Serial weight-scale connector with a desktop capture tool and a web companion.",
+    "stack": [
+      "Python",
+      "Tkinter",
+      "pyserial",
+      "PyInstaller"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

@@ -1,0 +1,24 @@
+{
+  "slug": "siemens-plc-1214c",
+  "name": "Siemens PLC 1214C Integration",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "siemens-plc-1214c.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://siemens-plc-1214c.ciphercall.dev",
+  "showcase": {
+    "kind": "industrial",
+    "summary": "Industrial control integration for a Siemens S7-1214C PLC with OPC-UA and Node-RED.",
+    "stack": [
+      "Siemens PLC",
+      "SCL",
+      "Ladder",
+      "OPC-UA",
+      "Node-RED"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

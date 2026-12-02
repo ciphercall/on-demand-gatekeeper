@@ -1,0 +1,23 @@
+{
+  "slug": "glamourglow-inventory-ocr",
+  "name": "GlamourGlow Inventory OCR",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "glamourglow-inventory-ocr.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://glamourglow-inventory-ocr.ciphercall.dev",
+  "showcase": {
+    "kind": "web",
+    "summary": "Inventory system that reads supplier invoices from Gmail and reconciles stock with OCR.",
+    "stack": [
+      "Laravel",
+      "jQuery",
+      "OCR",
+      "Gmail API"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

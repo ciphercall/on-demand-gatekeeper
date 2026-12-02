@@ -1,0 +1,80 @@
+{
+  "slug": "scada-ems",
+  "name": "SCADA Energy Management",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "scada-ems.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "scada-ems.ciphercall.dev",
+      "upstreamPort": 8101,
+      "readyUrl": "http://127.0.0.1:8101/"
+    }
+  ],
+  "publicUrl": "https://scada-ems.ciphercall.dev",
+  "repo": {
+    "path": "scada_control_center",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "scada-ems",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "scada-ems/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "scada-ems"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8101/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8101/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "scada_ems_demo",
+    "user": "scada_ems_demo",
+    "migrate": "npx prisma migrate deploy",
+    "seed": "npx prisma db seed",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/scada-ems.log"
+  ]
+}

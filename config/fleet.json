@@ -1,0 +1,60 @@
+{
+  "version": 1,
+  "workspaceRoot": "/opt/github",
+  "router": {
+    "port": 8010,
+    "legacyPorts": {}
+  },
+  "admin": {
+    "tokenFile": "/opt/fleet/secrets/admin-token"
+  },
+  "limits": {
+    "maxWarmProjects": 5,
+    "maxConcurrentBuilds": 1,
+    "minFreeMemoryMb": 1536,
+    "maxQueue": 20
+  },
+  "defaults": {
+    "idleTimeoutMs": 18000000,
+    "buildTimeoutMs": 900000,
+    "healthTimeoutMs": 300000,
+    "startTimeoutMs": 300000,
+    "keepImageTags": 2
+  },
+  "databases": {
+    "postgres": {
+      "host": "fleet-postgres",
+      "port": 5432,
+      "adminHost": "127.0.0.1",
+      "adminPort": 55432
+    },
+    "postgres17": {
+      "host": "fleet-postgres17",
+      "port": 5432,
+      "adminHost": "127.0.0.1",
+      "adminPort": 55433
+    },
+    "mysql": {
+      "host": "fleet-mysql",
+      "port": 3306,
+      "adminHost": "127.0.0.1",
+      "adminPort": 53306
+    },
+    "mongo": {
+      "host": "fleet-mongo",
+      "port": 27017,
+      "adminHost": "127.0.0.1",
+      "adminPort": 57017
+    },
+    "redis": {
+      "host": "fleet-redis",
+      "port": 6379
+    }
+  },
+  "paths": {
+    "state": "/opt/fleet/state",
+    "secrets": "/opt/fleet/secrets",
+    "logs": "/opt/fleet/logs",
+    "usage": "/opt/fleet/state/usage.json"
+  }
+}

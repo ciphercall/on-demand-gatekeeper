@@ -1,0 +1,23 @@
+{
+  "slug": "employee-attendance-app",
+  "name": "Employee Attendance App",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "employee-attendance-app.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://employee-attendance-app.ciphercall.dev",
+  "showcase": {
+    "kind": "mobile",
+    "summary": "Android attendance app with biometric login, offline punches, and OTA updates.",
+    "stack": [
+      "Flutter",
+      "Dart",
+      "Laravel API"
+    ],
+    "repoUrl": "https://github.com/ciphercall/employee_attendance",
+    "screenshots": []
+  },
+  "logSources": []
+}

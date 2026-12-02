@@ -1,0 +1,53 @@
+{
+  "slug": "sample-static",
+  "name": "Sample Static Fixture",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": ["sample-static.local"],
+  "routes": [
+    {
+      "hostname": "sample-static.local",
+      "upstreamPort": 8191,
+      "readyUrl": "http://127.0.0.1:8191/"
+    }
+  ],
+  "publicUrl": "http://sample-static.local:8010",
+  "repo": {
+    "path": "on-demand-gatekeeper/test/fixtures/sample-static",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "docker-compose.yml",
+    "envFile": ".env.example",
+    "fleetOverride": "docker-compose.fleet.yml",
+    "projectName": "sample-static",
+    "service": "web",
+    "cwd": "."
+  },
+  "build": {
+    "strategy": "never",
+    "images": [],
+    "imagePrefix": "sample-static"
+  },
+  "env": {
+    "manage": false
+  },
+  "health": {
+    "url": "http://127.0.0.1:8191/",
+    "expectStatus": 200,
+    "readyUrls": ["http://127.0.0.1:8191/"]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 64,
+    "cpus": 0.1
+  },
+  "idleTimeoutMs": 8000,
+  "estimatedBuildSeconds": 5,
+  "logSources": []
+}

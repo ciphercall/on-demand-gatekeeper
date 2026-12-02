@@ -1,0 +1,91 @@
+{
+  "slug": "sales-accounting-erp",
+  "name": "Sales & Accounting ERP",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "sales-accounting-erp.ciphercall.dev",
+    "pphl-accounts-erp.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "sales-accounting-erp.ciphercall.dev",
+      "upstreamPort": 8104,
+      "readyUrl": "http://127.0.0.1:8104/"
+    },
+    {
+      "hostname": "pphl-accounts-erp.ciphercall.dev",
+      "upstreamPort": 8104,
+      "readyUrl": "http://127.0.0.1:8104/"
+    }
+  ],
+  "publicUrl": "https://sales-accounting-erp.ciphercall.dev",
+  "repo": {
+    "path": "sales-deploy",
+    "branch": "gazi",
+    "shaPath": "pphl_account-laravel",
+    "extraPaths": [
+      "pphl_account-laravel",
+      "pphl-accounts-client"
+    ]
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "sales-accounting-erp",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "sales-accounting-erp/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "sales-accounting-erp"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8104/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8104/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "sales_accounting_erp_demo",
+    "user": "sales_accounting_erp_demo",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/sales-accounting-erp.log"
+  ]
+}

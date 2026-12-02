@@ -1,0 +1,22 @@
+{
+  "slug": "the-furniture-singapore",
+  "name": "The Furniture Singapore",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "the-furniture-singapore.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://the-furniture-singapore.ciphercall.dev",
+  "showcase": {
+    "kind": "web",
+    "summary": "Furniture catalogue and enquiry site with a lightweight PHP and Ajax front end.",
+    "stack": [
+      "PHP",
+      "Ajax",
+      "REST"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

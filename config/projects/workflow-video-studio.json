@@ -1,0 +1,75 @@
+{
+  "slug": "workflow-video-studio",
+  "name": "Workflow Video Studio",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "workflow-video-studio.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "workflow-video-studio.ciphercall.dev",
+      "upstreamPort": 8113,
+      "readyUrl": "http://127.0.0.1:8113/"
+    }
+  ],
+  "publicUrl": "https://workflow-video-studio.ciphercall.dev",
+  "repo": {
+    "path": "workflow-video-studio",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "workflow-video-studio",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "workflow-video-studio/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "workflow-video-studio"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8113/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8113/"
+    ]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/workflow-video-studio.log"
+  ]
+}

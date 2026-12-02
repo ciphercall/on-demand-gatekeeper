@@ -1,0 +1,22 @@
+{
+  "slug": "pharma-qc-inspector",
+  "name": "Pharma QC Inspector",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "pharma-qc-inspector.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://pharma-qc-inspector.ciphercall.dev",
+  "showcase": {
+    "kind": "desktop",
+    "summary": "Pharmaceutical quality-control vision tool for defect inspection on the production line.",
+    "stack": [
+      "Python",
+      "PyQt6",
+      "OpenCV"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

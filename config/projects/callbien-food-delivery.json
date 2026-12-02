@@ -1,0 +1,22 @@
+{
+  "slug": "callbien-food-delivery",
+  "name": "CallBien Food Delivery",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "callbien-food-delivery.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://callbien-food-delivery.ciphercall.dev",
+  "showcase": {
+    "kind": "web",
+    "summary": "Food-delivery ordering flow with outlets, riders, and order lifecycle tracking.",
+    "stack": [
+      "Laravel",
+      "PHP",
+      "MySQL"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

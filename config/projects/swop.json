@@ -1,0 +1,78 @@
+{
+  "slug": "swop",
+  "name": "SWOP Marketplace",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "swop.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "swop.ciphercall.dev",
+      "upstreamPort": 8103,
+      "readyUrl": "http://127.0.0.1:8103/"
+    }
+  ],
+  "publicUrl": "https://swop.ciphercall.dev",
+  "repo": {
+    "path": "swop-app-backend",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "swop",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "swop/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "swop"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8103/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8103/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mongo",
+    "name": "swop_demo",
+    "user": "swop_demo",
+    "service": "app",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/swop.log"
+  ]
+}

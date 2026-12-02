@@ -1,0 +1,67 @@
+{
+  "slug": "gazi-portfolio",
+  "name": "Gazi Portfolio",
+  "tier": "live",
+  "enabled": true,
+  "pinned": true,
+  "hostnames": ["gazi.ciphercall.dev"],
+  "routes": [
+    {
+      "hostname": "gazi.ciphercall.dev",
+      "upstreamPort": 8026,
+      "readyUrl": "http://127.0.0.1:8026/healthz"
+    }
+  ],
+  "publicUrl": "https://gazi.ciphercall.dev",
+  "repo": {
+    "path": "gazi-portfolio",
+    "branch": "main"
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "gazi-portfolio",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-sha-change",
+    "images": ["gazi-portfolio/app"],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "gazi-portfolio"
+  },
+  "env": {
+    "manage": false
+  },
+  "health": {
+    "url": "http://127.0.0.1:8026/api/health",
+    "expectStatus": 200,
+    "readyUrls": ["http://127.0.0.1:8026/healthz"]
+  },
+  "database": {
+    "mode": "dedicated",
+    "engine": "postgres",
+    "migrate": ["npx", "prisma", "migrate", "deploy"],
+    "service": "app",
+    "seedMode": "never"
+  },
+  "resources": {
+    "memoryMb": 1536,
+    "cpus": 1.5
+  },
+  "idleTimeoutMs": 18000000,
+  "estimatedBuildSeconds": 240,
+  "logSources": ["/opt/fleet/logs/access/gazi-portfolio.log"],
+  "local": {
+    "hostnames": ["gazi.local"],
+    "routes": [
+      {
+        "hostname": "gazi.local",
+        "upstreamPort": 8026,
+        "readyUrl": "http://127.0.0.1:8026/healthz"
+      }
+    ],
+    "publicUrl": "http://gazi.local:8010"
+  }
+}

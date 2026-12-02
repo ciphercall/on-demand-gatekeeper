@@ -1,0 +1,22 @@
+{
+  "slug": "scm-data-migration",
+  "name": "SCM Data Migration Toolkit",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "scm-data-migration.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://scm-data-migration.ciphercall.dev",
+  "showcase": {
+    "kind": "tooling",
+    "summary": "Migration toolkit for importing sector stock, vendor sheets, and scraped data into SCM.",
+    "stack": [
+      "Python",
+      "Google Apps Script",
+      "Excel"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

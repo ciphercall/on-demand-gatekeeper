@@ -1,0 +1,84 @@
+{
+  "slug": "peoples-erp",
+  "name": "Peoples ERP / HRM",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "peoples-erp.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "peoples-erp.ciphercall.dev",
+      "upstreamPort": 8108,
+      "readyUrl": "http://127.0.0.1:8108/"
+    }
+  ],
+  "publicUrl": "https://peoples-erp.ciphercall.dev",
+  "repo": {
+    "path": "pphl_erp",
+    "branch": "main",
+    "shaPath": "pphl_erp",
+    "extraPaths": [
+      "PeoplesHRM_FontEnd"
+    ]
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "peoples-erp",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "peoples-erp/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "peoples-erp"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8108/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8108/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "peoples_erp_demo",
+    "user": "peoples_erp_demo",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/peoples-erp.log"
+  ]
+}

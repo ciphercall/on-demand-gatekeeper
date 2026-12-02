@@ -1,0 +1,21 @@
+{
+  "slug": "gazi-portfolio-companion-app",
+  "name": "Gazi Portfolio Companion App",
+  "tier": "showcase",
+  "enabled": false,
+  "hostnames": [
+    "gazi-portfolio-companion-app.ciphercall.dev"
+  ],
+  "routes": [],
+  "publicUrl": "https://gazi-portfolio-companion-app.ciphercall.dev",
+  "showcase": {
+    "kind": "mobile",
+    "summary": "Offline-first Flutter companion for the portfolio with cached case studies and OTA updates.",
+    "stack": [
+      "Flutter",
+      "Dart"
+    ],
+    "screenshots": []
+  },
+  "logSources": []
+}

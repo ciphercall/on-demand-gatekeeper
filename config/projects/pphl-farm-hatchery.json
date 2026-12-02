@@ -1,0 +1,84 @@
+{
+  "slug": "pphl-farm-hatchery",
+  "name": "PPHL Farm & Hatchery",
+  "tier": "demo",
+  "enabled": false,
+  "hostnames": [
+    "pphl-farm-hatchery.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "pphl-farm-hatchery.ciphercall.dev",
+      "upstreamPort": 8110,
+      "readyUrl": "http://127.0.0.1:8110/"
+    }
+  ],
+  "publicUrl": "https://pphl-farm-hatchery.ciphercall.dev",
+  "repo": {
+    "path": "pfh-deploy",
+    "branch": "main",
+    "shaPath": "peoples_farm_and_hatchery_backend",
+    "extraPaths": [
+      "peoples_farm_and_hatchery_backend"
+    ]
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "pphl-farm-hatchery",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "pphl-farm-hatchery/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "pphl-farm-hatchery"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {}
+  },
+  "health": {
+    "url": "http://127.0.0.1:8110/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8110/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "pphl_farm_hatchery_demo",
+    "user": "pphl_farm_hatchery_demo",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true",
+      "MAIL_MAILER": "log",
+      "QUEUE_CONNECTION": "sync"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/pphl-farm-hatchery.log"
+  ]
+}
