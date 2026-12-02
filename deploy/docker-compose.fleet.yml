@@ -1,0 +1,53 @@
+# ============================================================================
+#  Fleet gatekeeper — VPS deployment
+#
+#  Host-network container with the Docker socket and /opt/github mounted at the
+#  same absolute paths as the host. The source, registry, and deploy directory
+#  come from the mounted repo, so a git pull is enough to update the engine.
+#
+#  Install:
+#    sudo bash deploy/install-vps-fleet.sh
+# ============================================================================
+name: fleet-gatekeeper
+
+services:
+  gatekeeper:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: on-demand-gatekeeper:fleet
+    restart: unless-stopped
+    network_mode: host
+    working_dir: /opt/github/on-demand-gatekeeper
+    command: ["node", "src/fleet-server.js"]
+    env_file:
+      - .env
+    environment:
+      FLEET_ENV: vps
+      FLEET_CONFIG: /opt/github/on-demand-gatekeeper/config/fleet.json
+      FLEET_REGISTRY_DIR: /opt/github/on-demand-gatekeeper/config/projects
+      FLEET_STATE_DIR: /opt/fleet/state
+      FLEET_SECRETS_DIR: /opt/fleet/secrets
+      FLEET_LOGS_DIR: /opt/fleet/logs
+      FLEET_ADMIN_TOKEN_FILE: /opt/fleet/secrets/admin-token
+      FLEET_PORT: "8010"
+      MAX_WARM_PROJECTS: "5"
+      MAX_CONCURRENT_BUILDS: "1"
+      MIN_FREE_MEMORY_MB: "1536"
+      MAX_QUEUE: "20"
+      LOG_LEVEL: info
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /opt/github:/opt/github
+      - /opt/fleet:/opt/fleet
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8010/_fleet/healthz || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

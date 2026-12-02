@@ -13,3 +13,9 @@ daemon/
 
 # Node modules (installed via npm install)
 node_modules/
+
+# Fleet runtime state, secrets, logs, and the shared DB env file
+.fleet-state/
+.fleet-secrets/
+.fleet-logs/
+deploy/fleet-db.env

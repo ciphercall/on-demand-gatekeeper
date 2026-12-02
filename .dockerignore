@@ -1,0 +1,11 @@
+.git
+node_modules
+test
+.fleet-state
+.fleet-secrets
+.fleet-logs
+deploy/fleet-db.env
+config/projects.local
+.env
+.env.*
+*.log

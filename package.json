@@ -1,7 +1,7 @@
 {
   "name": "on-demand-gatekeeper",
   "version": "0.1.0",
-  "description": "Minimal always-on listener that on-demand deploys a target webapp's existing Docker stack on first visitor request, reverse-proxies once healthy, and tears it down after an idle timeout. Config-driven; never modifies the target project.",
+  "description": "Fleet gatekeeper for on-demand Docker webapps: one hostname router, a project registry, build/database/env provisioning, reverse proxy, idle teardown, warm-pool eviction, and a warming page. Legacy single-project mode is retained for rollback.",
   "private": true,
   "type": "commonjs",
   "engines": {
@@ -9,8 +9,15 @@
   },
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js",
-    "test": "node --test test/server.test.js",
+    "start:fleet": "node src/fleet-server.js",
+    "check": "node --check src/server.js && node --check src/fleet-server.js && node --check src/fleet/config.js && node --check src/fleet/registry.js && node --check src/fleet/state.js && node --check src/fleet/docker.js && node --check src/fleet/secrets.js && node --check src/fleet/provisioner.js && node --check src/fleet/lifecycle.js && node --check src/fleet/router.js && node --check src/fleet/warming.js && node --check src/fleet/showcase.js && node --check src/fleet/db-env.js",
+    "test": "node --test test/server.test.js test/fleet.registry.test.js test/fleet.state.test.js test/fleet.lifecycle.test.js test/fleet.provisioner.test.js",
+    "test:fleet": "node --test test/fleet.registry.test.js test/fleet.state.test.js test/fleet.lifecycle.test.js test/fleet.provisioner.test.js",
+    "validate:registry": "node scripts/validate-registry.js",
+    "seed:registry": "node scripts/seed-registry.js",
+    "init:db": "node scripts/init-fleet-db.js",
+    "local:test": "node scripts/local-fleet-test.js",
+    "local:live": "node scripts/local-live-test.js",
     "service:install": "node service-install.js",
     "service:uninstall": "node service-uninstall.js"
   },

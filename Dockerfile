@@ -9,9 +9,13 @@ RUN apk add --no-cache docker-cli docker-cli-compose
 
 WORKDIR /app
 COPY src ./src
+COPY config ./config
+COPY showcase ./showcase
+COPY deploy ./deploy
 
 ENV NODE_ENV=production
-EXPOSE 8023
+EXPOSE 8010 8023
 
-# Default command; override via docker-compose / env as needed.
-CMD ["node", "src/server.js"]
+# Fleet mode is the default. The legacy single-project entrypoint remains at
+# src/server.js for rollback and per-project use.
+CMD ["node", "src/fleet-server.js"]
