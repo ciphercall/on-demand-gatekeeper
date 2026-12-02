@@ -2,7 +2,7 @@
   "slug": "fishmeaqua",
   "name": "FishMeAqua",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "fishmeaqua.ciphercall.dev"
   ],
@@ -16,15 +16,16 @@
   "publicUrl": "https://fishmeaqua.ciphercall.dev",
   "repo": {
     "path": "fishmeaqua.com",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
-    "file": "deploy/docker-compose.yml",
-    "envFile": "deploy/.env",
-    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
     "projectName": "fishmeaqua",
     "service": "app",
-    "cwd": "deploy"
+    "cwd": "deploy/fleet"
   },
   "build": {
     "strategy": "on-first-provision",
@@ -32,19 +33,23 @@
       "fishmeaqua/app"
     ],
     "gitShaArg": "GIT_SHA",
-    "imagePrefix": "fishmeaqua"
+    "imagePrefix": "fishmeaqua",
+    "timeoutMs": 900000
   },
   "env": {
     "manage": true,
-    "template": "deploy/.env.example",
+    "template": "deploy/fleet/.env.example",
     "generated": [
-      "APP_KEY",
-      "JWT_SECRET"
+      "APP_KEY"
     ],
-    "overrides": {}
+    "overrides": {
+      "APP_URL": "https://fishmeaqua.ciphercall.dev",
+      "ASSET_URL": "https://fishmeaqua.ciphercall.dev",
+      "SESSION_SECURE_COOKIE": "true"
+    }
   },
   "health": {
-    "url": "http://127.0.0.1:8106/api/health",
+    "url": "http://127.0.0.1:8106/",
     "expectStatus": 200,
     "readyUrls": [
       "http://127.0.0.1:8106/"
@@ -55,6 +60,7 @@
     "engine": "mysql",
     "name": "fishmeaqua_demo",
     "user": "fishmeaqua_demo",
+    "migrate": "php deploy/fleet/import-db.php",
     "service": "app",
     "seedMode": "never"
   },
@@ -63,7 +69,7 @@
     "cpus": 1
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 600,
   "demo": {
     "enabled": true,
     "env": {
