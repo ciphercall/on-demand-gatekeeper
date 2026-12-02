@@ -2,7 +2,7 @@
   "slug": "nuvista-inspection",
   "name": "Nuvista Vision Inspection",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "nuvista-inspection.ciphercall.dev"
   ],

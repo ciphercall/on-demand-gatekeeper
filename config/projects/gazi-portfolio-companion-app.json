@@ -2,7 +2,7 @@
   "slug": "gazi-portfolio-companion-app",
   "name": "Gazi Portfolio Companion App",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "gazi-portfolio-companion-app.ciphercall.dev"
   ],

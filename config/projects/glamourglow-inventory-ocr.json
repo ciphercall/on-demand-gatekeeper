@@ -2,7 +2,7 @@
   "slug": "glamourglow-inventory-ocr",
   "name": "GlamourGlow Inventory OCR",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "glamourglow-inventory-ocr.ciphercall.dev"
   ],

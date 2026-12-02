@@ -2,7 +2,7 @@
   "slug": "floating-print",
   "name": "Floating Print",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "floating-print.ciphercall.dev"
   ],

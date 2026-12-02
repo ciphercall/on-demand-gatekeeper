@@ -2,7 +2,7 @@
   "slug": "employee-attendance-app",
   "name": "Employee Attendance App",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "employee-attendance-app.ciphercall.dev"
   ],

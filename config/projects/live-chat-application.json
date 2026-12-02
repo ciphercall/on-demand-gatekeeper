@@ -2,7 +2,7 @@
   "slug": "live-chat-application",
   "name": "Live Chat Application",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "live-chat-application.ciphercall.dev"
   ],

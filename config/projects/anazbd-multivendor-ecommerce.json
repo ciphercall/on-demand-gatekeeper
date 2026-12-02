@@ -2,7 +2,7 @@
   "slug": "anazbd-multivendor-ecommerce",
   "name": "AnazBD Multivendor Ecommerce",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "anazbd-multivendor-ecommerce.ciphercall.dev"
   ],

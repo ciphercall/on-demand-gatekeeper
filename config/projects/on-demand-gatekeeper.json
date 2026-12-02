@@ -2,7 +2,7 @@
   "slug": "on-demand-gatekeeper",
   "name": "On-Demand Gatekeeper",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "on-demand-gatekeeper.ciphercall.dev"
   ],

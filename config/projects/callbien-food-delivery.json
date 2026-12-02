@@ -2,7 +2,7 @@
   "slug": "callbien-food-delivery",
   "name": "CallBien Food Delivery",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "callbien-food-delivery.ciphercall.dev"
   ],

@@ -2,7 +2,7 @@
   "slug": "rocket-launcher-ota",
   "name": "Rocket Launcher OTA",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "rocket-launcher-ota.ciphercall.dev"
   ],

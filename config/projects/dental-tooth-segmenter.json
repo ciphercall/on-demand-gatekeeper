@@ -2,7 +2,7 @@
   "slug": "dental-tooth-segmenter",
   "name": "Dental Tooth Segmenter",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "dental-tooth-segmenter.ciphercall.dev"
   ],

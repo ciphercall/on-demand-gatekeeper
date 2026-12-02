@@ -2,7 +2,7 @@
   "slug": "siemens-plc-1214c",
   "name": "Siemens PLC 1214C Integration",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "siemens-plc-1214c.ciphercall.dev"
   ],

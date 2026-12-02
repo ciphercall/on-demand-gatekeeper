@@ -5,7 +5,7 @@ const http = require('http');
 const net = require('net');
 const path = require('path');
 const bus = require('./bus');
-const { renderWarmingPage } = require('./warming');
+const { renderWarmingPage, renderUnavailablePage } = require('./warming');
 const { renderShowcasePage, serveShowcaseAsset } = require('./showcase');
 
 function createRouter(options) {
@@ -461,6 +461,18 @@ function createRouter(options) {
           log.error(`[router] legacy error: ${err.stack || err.message}`);
           if (!res.headersSent) sendJson(res, 500, { error: err.message });
         });
+        return;
+      }
+
+      if (!project.enabled) {
+        const body = renderUnavailablePage(project);
+        res.writeHead(404, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store',
+          'Content-Length': Buffer.byteLength(body),
+        });
+        res.end(body);
+        logAccess(req, res, project, null);
         return;
       }
 

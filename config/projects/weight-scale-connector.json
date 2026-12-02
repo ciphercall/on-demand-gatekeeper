@@ -2,7 +2,7 @@
   "slug": "weight-scale-connector",
   "name": "Weight Scale Connector",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "weight-scale-connector.ciphercall.dev"
   ],

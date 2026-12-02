@@ -147,4 +147,37 @@ function renderWarmingPage(project, rec, config) {
 </html>`;
 }
 
-module.exports = { renderWarmingPage, escapeHtml, phaseLabel };
+function renderUnavailablePage(project) {
+  const title = escapeHtml(project.name || project.slug);
+  const host = escapeHtml((project.hostnames && project.hostnames[0]) || project.slug);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>${title} — not available</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #070b14; color: #e2e8f0; font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { width: min(560px, calc(100vw - 32px)); padding: 36px; border-radius: 18px; background: #0d1524; border: 1px solid #1e293b; box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .host { margin: 0 0 10px; color: #67e8f9; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+  h1 { margin: 0 0 14px; font-size: 26px; line-height: 1.2; }
+  p { margin: 0 0 12px; color: #94a3b8; font-size: 14px; line-height: 1.6; }
+  a { color: #67e8f9; text-decoration: none; font-size: 13px; font-weight: 600; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <p class="host">${host}</p>
+  <h1>${title}</h1>
+  <p>This project is not enabled in the fleet registry yet.</p>
+  <p>It has not been deployed on this VPS. The portfolio owner can enable it from the VPS dashboard or the fleet registry.</p>
+  <a href="https://dashboard.ciphercall.dev">Open the VPS dashboard</a>
+</main>
+</body>
+</html>`;
+}
+
+module.exports = { renderWarmingPage, renderUnavailablePage, escapeHtml, phaseLabel };

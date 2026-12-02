@@ -2,7 +2,7 @@
   "slug": "pharma-qc-inspector",
   "name": "Pharma QC Inspector",
   "tier": "showcase",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "pharma-qc-inspector.ciphercall.dev"
   ],
