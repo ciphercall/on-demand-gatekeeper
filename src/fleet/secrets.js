@@ -64,7 +64,12 @@ function createSecrets(config, logger) {
     }
 
     for (const key of project.env.generated || []) {
-      values.set(key, getSecret(`${project.slug}_${key}`));
+      const secret = getSecret(`${project.slug}_${key}`);
+      if (key === 'APP_KEY') {
+        values.set(key, `base64:${Buffer.from(secret, 'hex').toString('base64')}`);
+      } else {
+        values.set(key, secret);
+      }
     }
 
     const dbEnv = opts.dbEnv || {};

@@ -305,7 +305,7 @@ function createProvisioner(options) {
     const service = project.database.service || project.compose.service;
     if (migrate.length) {
       await retry(
-        () => docker.compose(project, 'exec', ['-T', service, ...migrate], { timeoutMs: 300000 }),
+        () => docker.compose(project, 'exec', ['-T', service, ...migrate], { timeoutMs: 900000 }),
         20,
         3000
       );
@@ -317,7 +317,7 @@ function createProvisioner(options) {
         (project.database.seedMode === 'if-empty' && rec.dbSeeded !== true);
       if (shouldSeed) {
         await retry(
-          () => docker.compose(project, 'exec', ['-T', service, ...seed], { timeoutMs: 300000 }),
+          () => docker.compose(project, 'exec', ['-T', service, ...seed], { timeoutMs: 900000 }),
           20,
           3000
         );
@@ -402,7 +402,7 @@ function createProvisioner(options) {
         state.setState(project.slug, 'building', 'Building images — this can take a few minutes...');
         await docker.compose(project, 'build', ['--pull'], {
           imageTag: sha,
-          timeoutMs: config.defaultBuildTimeoutMs,
+          timeoutMs: project.build.timeoutMs || config.defaultBuildTimeoutMs,
         });
       }
 
