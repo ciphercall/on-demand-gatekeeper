@@ -79,6 +79,10 @@ function createLifecycle(options) {
           .provision(project, { rebuild })
           .catch((err) => {
             log.error(`[lifecycle] provision failed for ${slug}: ${err.message}`);
+            const rec = state.get(slug);
+            if (rec && ['provisioning', 'building', 'starting'].includes(rec.state)) {
+              state.setState(slug, 'error', `Deploy failed: ${err.message}`);
+            }
             return null;
           })
           .finally(() => {

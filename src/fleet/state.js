@@ -1,14 +1,26 @@
 'use strict';
 
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const bus = require('./bus');
+
+function isPidAlive(pid) {
+  if (!pid) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (err) {
+    return err.code === 'EPERM';
+  }
+}
 
 function createStateStore(config, registry, logger) {
   const log = logger || console;
   const stateDir = config.stateDir;
   const file = path.join(stateDir, 'state.json');
   const lockDir = path.join(stateDir, 'locks');
+  const instanceId = crypto.randomBytes(8).toString('hex');
   fs.mkdirSync(lockDir, { recursive: true });
 
   let data = { version: 1, projects: {}, queue: [], updatedAt: 0 };
@@ -156,21 +168,27 @@ function createStateStore(config, registry, logger) {
 
   function acquireLock(slug, ttlMs) {
     const dir = path.join(lockDir, slug);
+    const ownerFile = path.join(dir, 'owner.json');
     try {
       fs.mkdirSync(dir);
     } catch (err) {
       if (err.code !== 'EEXIST') throw err;
       let stale = false;
       try {
-        stale = Date.now() - fs.statSync(dir).mtimeMs > ttlMs;
-      } catch (statErr) {
+        const owner = JSON.parse(fs.readFileSync(ownerFile, 'utf8'));
+        // A lock from a previous fleet process (including a container restart
+        // that left PID 1 behind) is stale even if the PID is reused.
+        if (owner.instanceId !== instanceId) stale = true;
+        else if (owner.pid && !isPidAlive(owner.pid)) stale = true;
+        else if (owner.at && Date.now() - owner.at > ttlMs) stale = true;
+      } catch (readErr) {
         stale = true;
       }
       if (!stale) return false;
       fs.rmSync(dir, { recursive: true, force: true });
-      fs.mkdirSync(dir);
+      fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(path.join(dir, 'owner.json'), JSON.stringify({ pid: process.pid, at: Date.now() }));
+    fs.writeFileSync(ownerFile, JSON.stringify({ pid: process.pid, at: Date.now(), instanceId }));
     return true;
   }
 
