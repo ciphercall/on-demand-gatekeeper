@@ -16,15 +16,16 @@
   "publicUrl": "https://dxg-agency.ciphercall.dev",
   "repo": {
     "path": "dxg-website",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
-    "file": "deploy/docker-compose.yml",
-    "envFile": "deploy/.env",
-    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
     "projectName": "dxg-agency",
     "service": "app",
-    "cwd": "deploy"
+    "cwd": "deploy/fleet"
   },
   "build": {
     "strategy": "on-first-provision",
@@ -32,19 +33,20 @@
       "dxg-agency/app"
     ],
     "gitShaArg": "GIT_SHA",
-    "imagePrefix": "dxg-agency"
+    "imagePrefix": "dxg-agency",
+    "timeoutMs": 600000
   },
   "env": {
     "manage": true,
-    "template": "deploy/.env.example",
-    "generated": [
-      "APP_KEY",
-      "JWT_SECRET"
-    ],
-    "overrides": {}
+    "template": "deploy/fleet/.env.example",
+    "generated": [],
+    "overrides": {
+      "NEXT_PUBLIC_SITE_URL": "https://dxg-agency.ciphercall.dev",
+      "NODE_ENV": "production"
+    }
   },
   "health": {
-    "url": "http://127.0.0.1:8102/api/health",
+    "url": "http://127.0.0.1:8102/",
     "expectStatus": 200,
     "readyUrls": [
       "http://127.0.0.1:8102/"
@@ -56,17 +58,15 @@
     "seedMode": "never"
   },
   "resources": {
-    "memoryMb": 1024,
-    "cpus": 1
+    "memoryMb": 512,
+    "cpus": 0.5
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 180,
   "demo": {
     "enabled": true,
     "env": {
-      "DEMO_MODE": "true",
-      "MAIL_MAILER": "log",
-      "QUEUE_CONNECTION": "sync"
+      "DEMO_MODE": "true"
     }
   },
   "logSources": [

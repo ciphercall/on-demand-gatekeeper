@@ -16,15 +16,16 @@
   "publicUrl": "https://scada-ems.ciphercall.dev",
   "repo": {
     "path": "scada_control_center",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
-    "file": "deploy/docker-compose.yml",
-    "envFile": "deploy/.env",
-    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "file": "deploy/fleet/docker-compose.yml",
+    "envFile": "deploy/fleet/.env",
+    "fleetOverride": "deploy/fleet/docker-compose.fleet.yml",
     "projectName": "scada-ems",
     "service": "app",
-    "cwd": "deploy"
+    "cwd": "deploy/fleet"
   },
   "build": {
     "strategy": "on-first-provision",
@@ -32,21 +33,28 @@
       "scada-ems/app"
     ],
     "gitShaArg": "GIT_SHA",
-    "imagePrefix": "scada-ems"
+    "imagePrefix": "scada-ems",
+    "timeoutMs": 900000
   },
   "env": {
     "manage": true,
-    "template": "deploy/.env.example",
+    "template": "deploy/fleet/.env.example",
     "generated": [
-      "APP_KEY",
-      "JWT_SECRET"
+      "NEXTAUTH_SECRET",
+      "AUTH_SECRET"
     ],
-    "overrides": {}
+    "overrides": {
+      "NEXTAUTH_URL": "https://scada-ems.ciphercall.dev",
+      "NEXTAUTH_URL_INTERNAL": "http://127.0.0.1:8101",
+      "AUTH_TRUST_HOST": "true",
+      "NODE_ENV": "production"
+    }
   },
   "health": {
-    "url": "http://127.0.0.1:8101/api/health",
+    "url": "http://127.0.0.1:8101/login",
     "expectStatus": 200,
     "readyUrls": [
+      "http://127.0.0.1:8101/login",
       "http://127.0.0.1:8101/"
     ]
   },
@@ -58,14 +66,23 @@
     "migrate": "npx prisma migrate deploy",
     "seed": "npx prisma db seed",
     "service": "app",
-    "seedMode": "if-empty"
+    "seedMode": "if-empty",
+    "env": {
+      "DATABASE_URL": "mysql://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}",
+      "DB_CONNECTION": "mysql",
+      "DB_HOST": "${dbHost}",
+      "DB_PORT": "${dbPort}",
+      "DB_DATABASE": "${dbName}",
+      "DB_USERNAME": "${dbUser}",
+      "DB_PASSWORD": "${dbPassword}"
+    }
   },
   "resources": {
-    "memoryMb": 1024,
+    "memoryMb": 768,
     "cpus": 1
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 300,
   "demo": {
     "enabled": true,
     "env": {
