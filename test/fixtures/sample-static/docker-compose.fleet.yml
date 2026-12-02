@@ -1,0 +1,7 @@
+services:
+  web:
+    mem_limit: 64m
+    cpus: 0.1
+    labels:
+      fleet.managed: "true"
+      fleet.slug: sample-static

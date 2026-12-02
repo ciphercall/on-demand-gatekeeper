@@ -1,0 +1,8 @@
+services:
+  app:
+    image: sample-node/app:${FLEET_IMAGE_TAG:-latest}
+    mem_limit: 256m
+    cpus: 0.5
+    labels:
+      fleet.managed: "true"
+      fleet.slug: sample-node
