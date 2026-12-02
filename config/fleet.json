@@ -8,6 +8,9 @@
   "admin": {
     "tokenFile": "/opt/fleet/secrets/admin-token"
   },
+  "github": {
+    "tokenFile": "/opt/fleet/secrets/github-token"
+  },
   "limits": {
     "maxWarmProjects": 5,
     "maxConcurrentBuilds": 1,

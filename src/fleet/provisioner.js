@@ -24,9 +24,35 @@ function sanitizeDbName(value) {
     .slice(0, 60);
 }
 
+function redact(value) {
+  return String(value || '')
+    .replace(/x-access-token:[^@\s]+@/g, 'x-access-token:***@')
+    .replace(/https:\/\/[^@\s]+:[^@\s]+@github\.com/g, 'https://***@github.com');
+}
+
 function createProvisioner(options) {
   const { config, registry, state, docker, secrets, logger } = options;
   const log = logger || console;
+
+  function gitEnv() {
+    const env = Object.assign({}, process.env, { GIT_TERMINAL_PROMPT: '0' });
+    let token = '';
+    try {
+      token = fs.readFileSync(config.githubTokenFile, 'utf8').trim();
+    } catch (err) {
+      token = '';
+    }
+    if (token) {
+      // Rewrite both HTTPS and SSH GitHub remotes to an authenticated HTTPS
+      // URL without ever writing the token to a remote or .git/config.
+      env.GIT_CONFIG_COUNT = '2';
+      env.GIT_CONFIG_KEY_0 = `url.https://x-access-token:${token}@github.com/.insteadOf`;
+      env.GIT_CONFIG_VALUE_0 = 'https://github.com/';
+      env.GIT_CONFIG_KEY_1 = `url.https://x-access-token:${token}@github.com/.insteadOf`;
+      env.GIT_CONFIG_VALUE_1 = 'git@github.com:';
+    }
+    return env;
+  }
 
   async function retry(fn, attempts, delayMs) {
     let lastError;
@@ -41,10 +67,11 @@ function createProvisioner(options) {
     throw lastError;
   }
 
-  async function gitSha(repoPath) {
+  async function gitSha(repoPath, env) {
     try {
       const { stdout } = await docker.run(config.gitBin, ['-C', repoPath, 'rev-parse', '--short=12', 'HEAD'], {
         timeoutMs: 15000,
+        env,
       });
       return stdout.trim() || 'unknown';
     } catch (err) {
@@ -54,31 +81,38 @@ function createProvisioner(options) {
 
   async function prepareSource(project) {
     if (!project.repo) return 'no-repo';
+    const env = gitEnv();
     if (config.skipGitReset || project.repo.manage === false) {
-      return gitSha(project.repo.shaPath || project.repo.path);
+      return gitSha(project.repo.shaPath || project.repo.path, env);
     }
     const paths = [project.repo.path, ...(project.repo.extraPaths || [])];
     for (const repoPath of paths) {
       if (!fs.existsSync(repoPath)) throw new Error(`repo path not found: ${repoPath}`);
       if (!fs.existsSync(path.join(repoPath, '.git'))) continue;
       try {
-        await docker.run(config.gitBin, ['-C', repoPath, 'fetch', '--prune'], { timeoutMs: 120000 });
+        await docker.run(config.gitBin, ['-C', repoPath, 'fetch', '--prune'], {
+          timeoutMs: 120000,
+          env,
+        });
       } catch (err) {
-        log.warn(`[provision] git fetch failed for ${repoPath}: ${err.message}`);
+        log.warn(`[provision] git fetch failed for ${repoPath}: ${redact(err.message)}`);
       }
       try {
         await docker.run(
           config.gitBin,
           ['-C', repoPath, 'reset', '--hard', `${project.repo.remote}/${project.repo.branch}`],
-          { timeoutMs: 120000 }
+          { timeoutMs: 120000, env }
         );
       } catch (err) {
-        log.warn(`[provision] git reset to remote failed for ${repoPath}: ${err.message}`);
-        await docker.run(config.gitBin, ['-C', repoPath, 'reset', '--hard', 'HEAD'], { timeoutMs: 120000 });
+        log.warn(`[provision] git reset to remote failed for ${repoPath}: ${redact(err.message)}`);
+        await docker.run(config.gitBin, ['-C', repoPath, 'reset', '--hard', 'HEAD'], {
+          timeoutMs: 120000,
+          env,
+        });
       }
-      await docker.run(config.gitBin, ['-C', repoPath, 'clean', '-fd'], { timeoutMs: 120000 });
+      await docker.run(config.gitBin, ['-C', repoPath, 'clean', '-fd'], { timeoutMs: 120000, env });
     }
-    return gitSha(project.repo.shaPath || project.repo.path);
+    return gitSha(project.repo.shaPath || project.repo.path, env);
   }
 
   function dbEndpoint(engine) {
@@ -415,18 +449,19 @@ function createProvisioner(options) {
       } catch (logErr) {
         // ignore
       }
+      const safeMessage = redact(err.message);
       state.set(project.slug, {
         state: 'error',
-        message: `Deploy failed: ${err.message}`,
-        lastError: err.message,
+        message: `Deploy failed: ${safeMessage}`,
+        lastError: safeMessage,
         lastLogs: logs,
       });
       try {
         await rollback(project, previous, attemptedTag);
       } catch (rollbackErr) {
-        log.warn(`[provision] rollback failed for ${project.slug}: ${rollbackErr.message}`);
+        log.warn(`[provision] rollback failed for ${project.slug}: ${redact(rollbackErr.message)}`);
       }
-      throw err;
+      throw new Error(safeMessage);
     } finally {
       state.releaseLock(project.slug);
     }

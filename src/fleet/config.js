@@ -103,6 +103,10 @@ function loadFleetConfig(env) {
     localDomainSuffix: e.FLEET_LOCAL_DOMAIN_SUFFIX || '.local',
     warmingHttpStatus: num(e.WARMING_HTTP_STATUS, 503),
     logLevel: e.LOG_LEVEL || 'info',
+    githubTokenFile:
+      e.GITHUB_TOKEN_FILE ||
+      (file.github && file.github.tokenFile) ||
+      '/opt/fleet/secrets/github-token',
     dockerBin: e.DOCKER_BIN || 'docker',
     gitBin: e.GIT_BIN || 'git',
   };
