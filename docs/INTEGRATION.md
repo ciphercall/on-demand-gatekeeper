@@ -1,7 +1,39 @@
 # Integrating the On-Demand Gatekeeper into a new webapp
 
-This guide lets any Docker-based webapp adopt on-demand (sideload) hosting without changing its
-application code. The gatekeeper is the only always-on component; the full app sleeps when idle.
+This guide lets any Docker-based webapp adopt on-demand (sideload) hosting. The
+single-project mode is described below and remains supported for one-off use
+and rollback. The fleet mode is the recommended path for the 32-project VPS.
+
+## Fleet mode (recommended)
+
+Add one registry entry at `config/projects/<slug>.json` instead of a per-project
+env file. The fleet reads it and owns the lifecycle:
+
+1. **Registry metadata** — slug, name, tier (`live`/`demo`/`showcase`),
+   hostnames, routes, public URL, idle timeout.
+2. **Repo** — path relative to `WORKSPACE_ROOT` (`/opt/github` on the VPS),
+   branch, and any sibling repos to reset.
+3. **Compose** — file, env file, fleet override, project name, and the app
+   service for migrations.
+4. **Build** — strategy (`on-first-provision`, `on-sha-change`, `always`,
+   `never`), image prefix, image names.
+5. **Env** — template, generated secrets, overrides. The provisioner writes the
+   env file atomically; the template is never hand-edited.
+6. **Database** — `dedicated` (keep the compose DB) or `shared` (Postgres/MySQL/
+   Mongo on `fleet-net`), with migration/seed commands.
+7. **Health** — a URL that returns 200 only when the app and DB are ready.
+8. **Resources** — `memoryMb`, `cpus`, and the fleet compose `mem_limit`/`cpu`
+   caps.
+
+The fleet compose override must label every service with
+`fleet.managed: "true"` and `fleet.slug: "<slug>"`, and tag built images with
+`${FLEET_IMAGE_TAG:-latest}`. Add `logging` caps and `mem_limit`/`cpus` there.
+The project's own compose file remains the source of truth for the stack.
+
+See [`FLEET.md`](FLEET.md) for the schema, state machine, and API, and
+[`../../docs/FLEET_HOSTING.md`](../../docs/FLEET_HOSTING.md) for the wave plan.
+
+## Legacy single-project mode
 
 ## 1. Prerequisites for the target webapp
 

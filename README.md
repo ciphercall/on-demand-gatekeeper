@@ -8,8 +8,37 @@ The only always-on component for an on-demand webapp. It listens on `PUBLIC_PORT
 4. Tears the full stack down again after `IDLE_TIMEOUT_MS` (default 5 h) with no requests.
 5. Exposes a manual off switch (Ctrl+C / admin endpoints).
 
-It is **config-driven** (`env` only) and **never modifies the target project**: it only reads the
-target's compose file + `.env` and drives `docker compose` against the host daemon.
+It is **config-driven**. The legacy single-project mode is env-only and only reads the target's
+compose file + `.env`; the fleet mode owns each project's generated env, fleet compose override,
+image tags, and runtime state (it only resets/pulls application source, never hand-edits it).
+
+## Fleet mode (multi-project, current)
+
+One process serves many hostnames from a registry. It receives requests for
+projects that are not running, provisions them on demand, proxies them, and
+tears them down after their idle timeout.
+
+```powershell
+cd on-demand-gatekeeper
+npm.cmd test
+npm.cmd run validate:registry
+node scripts/local-fleet-test.js
+node scripts/local-live-test.js
+```
+
+```bash
+# VPS
+cd /opt/github/on-demand-gatekeeper
+sudo bash deploy/install-vps-fleet.sh
+curl -s http://127.0.0.1:8010/_fleet/healthz
+```
+
+- Registry: `config/fleet.json` + `config/projects/<slug>.json`.
+- Shared DBs: `deploy/fleet-db.compose.yml`.
+- Architecture/API: [`docs/FLEET.md`](docs/FLEET.md).
+- 32-project runbook: [`../docs/FLEET_HOSTING.md`](../docs/FLEET_HOSTING.md).
+
+The single-project instructions below remain for local one-off use and rollback.
 
 ## Quick start (host mode — easiest for local dev)
 

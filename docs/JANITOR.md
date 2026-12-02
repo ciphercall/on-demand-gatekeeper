@@ -14,8 +14,9 @@ on-demand-gatekeeper/src/server.js:193-194   'down' -> no -v flag
 ```
 
 - `compose down` without `-v` **keeps volumes** — correct, that is where the data is.
-- The gatekeeper never builds (`DEPLOY_BUILD=false`); it runs `compose up` and needs the images
-  to already exist. So an image of an asleep stack is a **cold-start dependency**, not junk.
+- Single-project mode never builds (`DEPLOY_BUILD=false`); fleet mode builds on first provision
+  or when the repo SHA changes. Either way, the image a cold start needs is a
+  **cold-start dependency**, not junk.
 - Container json logs are removed with the container, but re-created and grown again on every
   wake. Host-side logs (`deploy/logs/*.log`) are not in a container at all.
 
@@ -36,6 +37,21 @@ docker image prune -f                                              # dangling on
 docker builder prune -f --keep-storage 10GB --filter until=168h    # capped cache
 docker system prune -f                                             # weekly; no -a, no --volumes
 ```
+
+## Fleet mode
+
+The fleet keeps a current and previous image tag per project. The janitor adds:
+
+- `ops/fleet-image-gc.py` — reads `config/projects/*.json` and
+  `/opt/fleet/state/state.json`, keeps the current tag, the previous tag, and
+  `latest` for every enabled project, and reports older tags by default. Set
+  `FLEET_IMAGE_GC=1` to remove them after a dry-run review. It never runs
+  `docker image prune -a`.
+- `ops/fleet-usage.py` — writes `/opt/fleet/state/usage.json` with image,
+  volume, backup, and access-log sizes per project; the dashboard reads it
+  through `GET /_fleet/usage`.
+
+The hard guard remains: never `image prune -a`, never `volume prune`.
 
 ## Phases
 
