@@ -100,8 +100,9 @@ function createSecrets(config, logger) {
     const text = out.join('\n').replace(/\n*$/, '\n');
     fs.mkdirSync(path.dirname(envFile), { recursive: true });
     const tmp = `${envFile}.fleet.tmp`;
-    fs.writeFileSync(tmp, text, { mode: 0o600 });
+    fs.writeFileSync(tmp, text, { mode: 0o644 });
     fs.renameSync(tmp, envFile);
+    fs.chmodSync(envFile, 0o644);
     log.info(`[secrets] rendered ${envFile} for ${project.slug}`);
     return { changed: true };
   }
