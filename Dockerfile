@@ -4,8 +4,9 @@
 # Tiny image: node:20-alpine + docker CLI. No runtime npm dependencies.
 FROM node:20-alpine
 
-# docker CLI is needed to drive the target stack on the host daemon.
-RUN apk add --no-cache docker-cli docker-cli-compose
+# docker CLI drives the target stack on the host daemon; git is required by the
+# provisioner to compute the repo SHA and to fetch/reset managed projects.
+RUN apk add --no-cache docker-cli docker-cli-compose git
 
 WORKDIR /app
 COPY src ./src
