@@ -1,9 +1,9 @@
 # Host disk janitor (Phase 1)
 
-The gatekeeper keeps the *lightweight* version of a webapp awake — but that only saves RAM
-and CPU. It tears a stack down with `docker compose down` (no `-v`, so volumes survive) and it
-**never builds** (`DEPLOY_BUILD=false`), which means the images of a sleeping stack must stay
-on disk or its next cold start fails. Disk still fills from:
+The fleet keeps only the projects that are in use — but that only saves RAM and CPU. It tears a
+stack down with `docker compose down` (no `-v`, so volumes survive) and builds on first provision
+or SHA change, which means the current images of a sleeping stack must stay on disk or its next
+cold start fails. Disk still fills from:
 
 | Consumes disk | Reclaimed by |
 |---|---|
@@ -13,6 +13,26 @@ on disk or its next cold start fails. Disk still fills from:
 | Host access logs (`*/deploy/logs/*.log`) | `logrotate-vps-access` → daily, 14 kept, compressed |
 | Stopped containers, unused networks | `docker system prune -f` (weekly) |
 | Old DB dumps under `*/backups/` | weekly keep-list: newest 7 + 4 weekly per dir |
+| Superseded fleet image tags | `fleet-image-gc.py` (report by default; `FLEET_IMAGE_GC=1` removes) |
+| Per-project usage report | `fleet-usage.py` → `/opt/fleet/state/usage.json` |
+
+## Fleet reports
+
+`fleet-image-gc.py` and `fleet-usage.py` are installed next to the janitor and
+run as part of every pass:
+
+```bash
+# report the keep set and old tags without removing anything
+python3 ops/fleet-image-gc.py --registry /opt/github/on-demand-gatekeeper/config/projects \
+  --state /opt/fleet/state/state.json --report
+
+# write the per-project usage report
+python3 ops/fleet-usage.py --registry /opt/github/on-demand-gatekeeper/config/projects \
+  --state /opt/fleet/state/state.json --output /opt/fleet/state/usage.json
+```
+
+`FLEET_IMAGE_GC=0` (default) is report-only. Set `1` in the systemd unit after a
+dry-run review to remove tags outside the current/previous/`latest` set.
 
 ## Install
 

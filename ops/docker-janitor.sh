@@ -40,6 +40,12 @@ DUMP_KEEP_DAILY="${DUMP_KEEP_DAILY:-7}"
 DUMP_KEEP_WEEKLY="${DUMP_KEEP_WEEKLY:-4}"
 DUMP_GLOB_ROOT="${DUMP_GLOB_ROOT:-/opt/github}"
 LOG_FILE="${JANITOR_LOG:-/var/log/docker-janitor.log}"
+JANITOR_SCRIPT_DIR="${JANITOR_SCRIPT_DIR:-$(cd "$(dirname "$0")" && pwd)}"
+FLEET_REGISTRY_DIR="${FLEET_REGISTRY_DIR:-/opt/github/on-demand-gatekeeper/config/projects}"
+FLEET_STATE_FILE="${FLEET_STATE_FILE:-/opt/fleet/state/state.json}"
+FLEET_USAGE_FILE="${FLEET_USAGE_FILE:-/opt/fleet/state/usage.json}"
+# 0 = report old fleet tags only; 1 = remove tags outside each project's keep set.
+FLEET_IMAGE_GC="${FLEET_IMAGE_GC:-0}"
 
 WEEKLY=0
 DRY_RUN=0
@@ -208,6 +214,39 @@ DIRS
   fi
 }
 
+fleet_image_report() {
+  local script="$JANITOR_SCRIPT_DIR/fleet-image-gc.py"
+  [ -f "$script" ] || return 0
+  if ! have python3; then
+    log "fleet images: python3 not found, skipped"
+    return 0
+  fi
+  local mode="--report"
+  if [ "$DRY_RUN" -eq 1 ]; then
+    mode="--dry-run"
+  elif [ "$FLEET_IMAGE_GC" -eq 1 ]; then
+    mode="--apply"
+  fi
+  local out
+  out="$(python3 "$script" --registry "$FLEET_REGISTRY_DIR" --state "$FLEET_STATE_FILE" "$mode" 2>&1)" || true
+  while IFS= read -r line; do
+    [ -n "$line" ] && log "fleet images: $line"
+  done <<< "$out"
+}
+
+fleet_usage_report() {
+  local script="$JANITOR_SCRIPT_DIR/fleet-usage.py"
+  [ -f "$script" ] || return 0
+  if ! have python3; then
+    return 0
+  fi
+  local out
+  out="$(python3 "$script" --registry "$FLEET_REGISTRY_DIR" --state "$FLEET_STATE_FILE" --output "$FLEET_USAGE_FILE" 2>&1)" || true
+  while IFS= read -r line; do
+    [ -n "$line" ] && log "fleet usage: $line"
+  done <<< "$out"
+}
+
 # --- main -------------------------------------------------------------------
 main() {
   log "=== docker-janitor start (weekly=$WEEKLY dry_run=$DRY_RUN) ==="
@@ -222,6 +261,7 @@ main() {
     docker system df 2>/dev/null || true
     log "dangling images: $(docker image ls --filter dangling=true -q 2>/dev/null | wc -l)"
     log "volumes: $(docker volume ls -q 2>/dev/null | wc -l)"
+    fleet_image_report
     exit 0
   fi
 
@@ -248,11 +288,14 @@ main() {
   fi
 
   reclaim_build_cache
+  fleet_image_report
 
   if [ "$WEEKLY" -eq 1 ]; then
     weekly_system_prune
     weekly_trim_dumps
   fi
+
+  fleet_usage_report
 
   after="$(free_bytes)"
   log "free after : $(human "$after")"

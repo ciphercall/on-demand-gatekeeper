@@ -7,6 +7,8 @@
 #
 #  What it installs:
 #    ops/docker-janitor.sh          -> /opt/github/on-demand-gatekeeper/ops/
+#    ops/fleet-image-gc.py          -> /opt/github/on-demand-gatekeeper/ops/
+#    ops/fleet-usage.py             -> /opt/github/on-demand-gatekeeper/ops/
 #    ops/docker-janitor.service     -> /etc/systemd/system/
 #    ops/docker-janitor.timer       -> /etc/systemd/system/
 #    ops/daemon.json                -> /etc/docker/daemon.json   (log rotation)
@@ -69,8 +71,12 @@ run mkdir -p "$DEST_OPS"
 # is set below; only the mode needs enforcing.
 if [ "$HERE" = "$DEST_OPS" ]; then
   run chmod 0755 "$DEST_OPS/docker-janitor.sh"
+  run chmod 0755 "$DEST_OPS/fleet-image-gc.py"
+  run chmod 0755 "$DEST_OPS/fleet-usage.py"
 else
   run install -m 0755 "$HERE/docker-janitor.sh" "$DEST_OPS/docker-janitor.sh"
+  run install -m 0755 "$HERE/fleet-image-gc.py" "$DEST_OPS/fleet-image-gc.py"
+  run install -m 0755 "$HERE/fleet-usage.py" "$DEST_OPS/fleet-usage.py"
 fi
 
 # ------------------------------------------------------------- 2. systemd ----
