@@ -2,7 +2,7 @@
   "slug": "dxg-agency",
   "name": "DXG Agency Website",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "dxg-agency.ciphercall.dev"
   ],

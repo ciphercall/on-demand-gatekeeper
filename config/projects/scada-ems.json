@@ -2,7 +2,7 @@
   "slug": "scada-ems",
   "name": "SCADA Energy Management",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "scada-ems.ciphercall.dev"
   ],
