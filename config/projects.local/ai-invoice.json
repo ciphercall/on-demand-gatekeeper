@@ -55,11 +55,11 @@
     "manage": false
   },
   "health": {
-    "url": "http://127.0.0.1:8080/up",
+    "url": "http://127.0.0.1:8080/upz",
     "expectStatus": 200,
     "readyUrls": [
       "http://127.0.0.1:5175/",
-      "http://127.0.0.1:8080/up"
+      "http://127.0.0.1:8080/upz"
     ],
     "warningUrls": [
       "http://127.0.0.1:5678/",
