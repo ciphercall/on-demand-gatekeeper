@@ -72,6 +72,9 @@ function setup(overrides) {
   let imageExists = false;
   let healthStatus = 200;
   let gitSha = 'abc123';
+  const statusByUrl = new Map();
+  const realNow = Date.now;
+  let virtualNow = null;
   const docker = {
     run: async (cmd) => {
       if (cmd === 'git') return { stdout: `${gitSha}\n`, stderr: '' };
@@ -82,8 +85,10 @@ function setup(overrides) {
       return { stdout: sub === 'logs' ? 'log tail' : '', stderr: '' };
     },
     imageExists: async () => imageExists,
-    httpStatus: async () => healthStatus,
-    sleep: async () => {},
+    httpStatus: async (url) => (statusByUrl.has(url) ? statusByUrl.get(url) : healthStatus),
+    sleep: async (ms) => {
+      if (virtualNow !== null) virtualNow += ms || 0;
+    },
     pruneProjectImages: async () => {},
     ensureSharedService: async () => {},
   };
@@ -112,6 +117,17 @@ function setup(overrides) {
     },
     setHealth: (value) => {
       healthStatus = value;
+    },
+    setUrlStatus: (url, value) => {
+      statusByUrl.set(url, value);
+    },
+    useVirtualClock: () => {
+      virtualNow = realNow();
+      Date.now = () => virtualNow;
+    },
+    restoreClock: () => {
+      virtualNow = null;
+      Date.now = realNow;
     },
     setSha: (value) => {
       gitSha = value;
@@ -161,6 +177,78 @@ test('provisioner rolls back to the previous image when health fails', async () 
   assert.equal(h.records.p.state, 'error');
   const rollbackUps = h.calls.filter((c) => c.sub === 'up' && c.tag === 'oldsha');
   assert.ok(rollbackUps.length >= 1, 'rollback starts the previous tag');
+});
+
+test('provisioner becomes ready with a warning when an auxiliary route is unreachable', async () => {
+  const h = setup();
+  const warningUrl = 'http://127.0.0.1:9998/';
+  h.setUrlStatus(warningUrl, 0);
+  h.useVirtualClock();
+  try {
+    const project = makeProject({
+      health: {
+        url: 'http://127.0.0.1:9999/health',
+        expectStatus: 200,
+        timeoutMs: 50,
+        readyUrls: ['http://127.0.0.1:9999/'],
+        warningUrls: [warningUrl],
+      },
+    });
+    await h.provisioner.provision(project, {});
+    assert.equal(h.records.p.state, 'ready');
+    assert.ok(Array.isArray(h.records.p.warnings));
+    assert.equal(h.records.p.warnings.length, 1);
+    assert.ok(h.records.p.warnings[0].includes(warningUrl));
+    assert.equal(h.records.p.lastError, null);
+    assert.equal(h.records.p.message, 'Ready with warnings: 1 auxiliary route(s) unreachable');
+    const rollbackUps = h.calls.filter((c) => c.sub === 'up' && c.tag === null);
+    assert.equal(rollbackUps.length, 0, 'no rollback up-call with the previous (null) tag');
+  } finally {
+    h.restoreClock();
+  }
+});
+
+test('provisioner records no warnings when auxiliary routes are reachable', async () => {
+  const h = setup();
+  const warningUrl = 'http://127.0.0.1:9998/';
+  h.setUrlStatus(warningUrl, 200);
+  const project = makeProject({
+    health: {
+      url: 'http://127.0.0.1:9999/health',
+      expectStatus: 200,
+      timeoutMs: 50,
+      readyUrls: ['http://127.0.0.1:9999/'],
+      warningUrls: [warningUrl],
+    },
+  });
+  await h.provisioner.provision(project, {});
+  assert.equal(h.records.p.state, 'ready');
+  assert.equal(h.records.p.warnings, null);
+  assert.equal(h.records.p.message, 'Ready');
+  assert.equal(h.records.p.lastError, null);
+});
+
+test('provisioner fails the deploy when a readyUrl is unreachable', async () => {
+  const h = setup();
+  const readyUrl = 'http://127.0.0.1:9999/';
+  h.setUrlStatus(readyUrl, 0);
+  h.setSha('newsha');
+  h.records.p.currentImageTag = 'oldsha';
+  h.records.p.lastBuildSha = 'oldsha';
+  h.useVirtualClock();
+  try {
+    await assert.rejects(h.provisioner.provision(makeProject(), {}), (err) => {
+      assert.ok(err.message.includes(`route did not become reachable: ${readyUrl}`));
+      assert.ok(err.message.includes('(last status 0)'));
+      return true;
+    });
+    assert.equal(h.records.p.state, 'error');
+    assert.ok(h.records.p.lastError.includes(`route did not become reachable: ${readyUrl}`));
+    const rollbackUps = h.calls.filter((c) => c.sub === 'up' && c.tag === 'oldsha');
+    assert.ok(rollbackUps.length >= 1, 'rollback starts the previous tag after a readyUrl failure');
+  } finally {
+    h.restoreClock();
+  }
 });
 
 test('provisioner honours a never-build strategy', async () => {

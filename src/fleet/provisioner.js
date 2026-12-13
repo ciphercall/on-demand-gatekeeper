@@ -351,6 +351,22 @@ function createProvisioner(options) {
         throw new Error(`route did not become reachable: ${url} (last status ${status})`);
       }
     }
+    const warnings = [];
+    for (const url of project.health.warningUrls || []) {
+      let status = 0;
+      const routeDeadline = now() + 60000;
+      while (now() < routeDeadline) {
+        status = await docker.httpStatus(url, 3000);
+        if (status > 0 && status < 500) break;
+        await docker.sleep(1500);
+      }
+      if (!(status > 0 && status < 500)) {
+        const warning = `route not reachable (warning): ${url} (last status ${status})`;
+        warnings.push(warning);
+        log.warn(`[provision] ${warning}`);
+      }
+    }
+    return warnings;
   }
 
   async function rollback(project, previous, failedTag) {
@@ -363,7 +379,7 @@ function createProvisioner(options) {
       ['-d', '--force-recreate', '--remove-orphans'],
       { imageTag: previous.currentImageTag, timeoutMs: config.defaultStartTimeoutMs }
     );
-    await waitForHealth(project);
+    const warnings = await waitForHealth(project);
     state.set(project.slug, {
       state: 'ready',
       message: 'Rolled back to previous image after a failed deploy.',
@@ -371,6 +387,7 @@ function createProvisioner(options) {
       lastReadyAt: now(),
       currentImageTag: previous.currentImageTag,
       lastError: null,
+      warnings: warnings.length ? warnings : null,
     });
     return true;
   }
@@ -419,11 +436,13 @@ function createProvisioner(options) {
       state.setState(project.slug, 'starting', 'Running database migrations...');
       await runDatabaseSteps(project, db);
       state.setState(project.slug, 'starting', 'Waiting for health checks...');
-      await waitForHealth(project);
+      const warnings = await waitForHealth(project);
 
       state.set(project.slug, {
         state: 'ready',
-        message: 'Ready',
+        message: warnings.length
+          ? `Ready with warnings: ${warnings.length} auxiliary route(s) unreachable`
+          : 'Ready',
         readyAt: now(),
         lastReadyAt: now(),
         lastRequestAt: now(),
@@ -432,6 +451,7 @@ function createProvisioner(options) {
         currentImageTag: imageTag,
         previousImageTag: build ? previous.currentImageTag || null : previous.previousImageTag || null,
         lastError: null,
+        warnings: warnings.length ? warnings : null,
         lastLogs: '',
         dbReady: true,
       });

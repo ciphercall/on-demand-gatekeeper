@@ -133,6 +133,7 @@ function normalizeProject(raw, defaults, config) {
         : routes
             .filter((r) => r.upstreamPort)
             .map((r) => r.readyUrl || `http://127.0.0.1:${r.upstreamPort}/`),
+    warningUrls: Array.isArray(healthObj.warningUrls) ? healthObj.warningUrls.map(String) : [],
   };
 
   const envRaw = p.env || {};
