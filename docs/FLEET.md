@@ -170,7 +170,19 @@ triggers a rebuild.
 5. Build with `GIT_SHA` and tag images `<prefix>/<service>:<sha>`.
 6. `compose up -d --force-recreate --remove-orphans`.
 7. Run `database.migrate`, then `database.seed` when `seedMode` says so.
-8. Poll the health URL and every route's ready URL.
+8. Poll the primary health URL (must return `expectStatus`), then every
+   `health.readyUrls` entry. A ready URL that stays unreachable (≥500 or no
+   response) for its 60s window fails the deploy with
+   `route did not become reachable: <url>` and triggers the rollback in
+   step 10. Then poll every `health.warningUrls` entry the same way: a
+   warning URL that never answers is **recorded, not fatal** — the deploy
+   still marks ready, the state gains a `warnings` list
+   (`route not reachable (warning): <url> (last status <n>)`), and the
+   project message reads `Ready with warnings: N auxiliary route(s)
+   unreachable`. Use warning URLs for auxiliary surfaces (admin UIs, dev
+   mail catchers) whose slow cold start must not fail a deploy whose
+   primary routes are healthy. `warningUrls` defaults to `[]` when absent,
+   so existing projects are unaffected.
 9. Mark ready; prune old tags beyond the keep set.
 10. On failure: capture the last 150 log lines, restore the previous image tag,
     mark `error`, and never delete the DB or volumes.
