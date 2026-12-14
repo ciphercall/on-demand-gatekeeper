@@ -70,14 +70,14 @@ Required fields for an enabled non-showcase project:
     "service": "app",
     "cwd": "deploy"
   },
-  "build": { "strategy": "on-first-provision", "images": ["hms-hospital/app"], "imagePrefix": "hms-hospital" },
+  "build": { "strategy": "on-first-provision", "images": ["hms-hospital/app", "hms-hospital/web"], "imagePrefix": "hms-hospital" },
   "env": {
     "manage": true,
     "template": "deploy/.env.example",
     "generated": ["APP_KEY", "JWT_SECRET"],
     "overrides": {}
   },
-  "health": { "url": "http://127.0.0.1:8100/api/health", "expectStatus": 200 },
+  "health": { "url": "http://127.0.0.1:8100/login", "expectStatus": 200 },
   "database": {
     "mode": "shared",
     "engine": "mysql",
