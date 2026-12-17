@@ -192,7 +192,7 @@ function createProvisioner(options) {
     return { mode: 'shared', engine, name, user, password, env };
   }
 
-  async function psql(sql, database) {
+  async function psql(sql, database, container) {
     const adminPass = secrets.getSecret('postgres_admin');
     const { stdout } = await docker.run(
       config.dockerBin,
@@ -200,7 +200,7 @@ function createProvisioner(options) {
         'exec',
         '-e',
         `PGPASSWORD=${adminPass}`,
-        'fleet-postgres',
+        container || 'fleet-postgres',
         'psql',
         '-U',
         'postgres',
@@ -217,14 +217,16 @@ function createProvisioner(options) {
   }
 
   async function ensurePostgres(db) {
-    await docker.ensureSharedService('postgres');
-    const exists = (await psql(`SELECT 1 FROM pg_database WHERE datname='${db.name}'`)) === '1';
+    const engine = db.engine === 'postgres17' ? 'postgres17' : 'postgres';
+    const container = engine === 'postgres17' ? 'fleet-postgres17' : 'fleet-postgres';
+    await docker.ensureSharedService(engine);
+    const exists = (await psql(`SELECT 1 FROM pg_database WHERE datname='${db.name}'`, undefined, container)) === '1';
     const roleSql = `DO $$ BEGIN IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname='${db.user}') THEN CREATE ROLE "${db.user}" LOGIN PASSWORD '${db.password}'; ELSE ALTER ROLE "${db.user}" WITH LOGIN PASSWORD '${db.password}'; END IF; END $$;`;
-    await psql(roleSql);
+    await psql(roleSql, undefined, container);
     if (!exists) {
-      await psql(`CREATE DATABASE "${db.name}" OWNER "${db.user}"`);
+      await psql(`CREATE DATABASE "${db.name}" OWNER "${db.user}"`, undefined, container);
     } else {
-      await psql(`ALTER DATABASE "${db.name}" OWNER TO "${db.user}"`);
+      await psql(`ALTER DATABASE "${db.name}" OWNER TO "${db.user}"`, undefined, container);
     }
   }
 
@@ -492,9 +494,11 @@ function createProvisioner(options) {
     if (db.mode !== 'shared') throw new Error('reset-db is only supported for shared databases');
     const name = sanitizeDbName(db.name || `${project.slug}_demo`);
     if (db.engine === 'postgres' || db.engine === 'postgres17') {
-      await docker.ensureSharedService('postgres');
-      await psql(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='${name}'`);
-      await psql(`DROP DATABASE IF EXISTS "${name}"`);
+      const engine = db.engine === 'postgres17' ? 'postgres17' : 'postgres';
+      const container = engine === 'postgres17' ? 'fleet-postgres17' : 'fleet-postgres';
+      await docker.ensureSharedService(engine);
+      await psql(`SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname='${name}'`, undefined, container);
+      await psql(`DROP DATABASE IF EXISTS "${name}"`, undefined, container);
     } else if (db.engine === 'mysql') {
       await docker.ensureSharedService('mysql');
       const rootPass = secrets.getSecret('mysql_root');
