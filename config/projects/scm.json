@@ -1,0 +1,81 @@
+{
+  "slug": "scm",
+  "name": "Supply Chain",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "scm.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "scm.ciphercall.dev",
+      "upstreamPort": 8109,
+      "readyUrl": "http://127.0.0.1:8109/"
+    }
+  ],
+  "publicUrl": "https://scm.ciphercall.dev",
+  "repo": {
+    "path": "scm",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "scm",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "scm/app",
+      "scm/web"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "scm"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {
+      "APP_URL": "https://scm.ciphercall.dev",
+      "FRONTEND_URL": "https://scm.ciphercall.dev"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8109/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8109/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "scm",
+    "user": "scm",
+    "seedMode": "never",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 600,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "MAIL_MAILER": "log"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/scm.log"
+  ]
+}

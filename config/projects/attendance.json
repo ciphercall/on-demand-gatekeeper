@@ -1,0 +1,80 @@
+{
+  "slug": "attendance",
+  "name": "Attendance Automation",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "attendance.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "attendance.ciphercall.dev",
+      "upstreamPort": 8111,
+      "readyUrl": "http://127.0.0.1:8111/"
+    }
+  ],
+  "publicUrl": "https://attendance.ciphercall.dev",
+  "repo": {
+    "path": "attendance",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "attendance",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "attendance/app",
+      "attendance/web"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "attendance"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {
+      "APP_URL": "https://attendance.ciphercall.dev"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8111/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8111/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres17",
+    "name": "attendance",
+    "user": "attendance",
+    "seedMode": "never",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 1536,
+    "cpus": 1.5
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 300,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "MAIL_MAILER": "log"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/attendance.log"
+  ]
+}

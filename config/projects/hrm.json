@@ -1,0 +1,82 @@
+{
+  "slug": "hrm",
+  "name": "HRM ERP",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "hrm.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "hrm.ciphercall.dev",
+      "upstreamPort": 8108,
+      "readyUrl": "http://127.0.0.1:8108/"
+    }
+  ],
+  "publicUrl": "https://hrm.ciphercall.dev",
+  "repo": {
+    "path": "hrm",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "hrm",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "hrm/app",
+      "hrm/web"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "hrm"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "overrides": {
+      "APP_URL": "https://hrm.ciphercall.dev",
+      "VITE_BACKEND_URL": "https://hrm.ciphercall.dev",
+      "VITE_ATTENDANCE_API_URL": "https://attendance.ciphercall.dev"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8108/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8108/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "mysql",
+    "name": "hrm",
+    "user": "hrm",
+    "seedMode": "never",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 480,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "MAIL_MAILER": "log"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/hrm.log"
+  ]
+}
