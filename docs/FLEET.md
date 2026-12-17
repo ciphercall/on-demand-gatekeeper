@@ -215,6 +215,13 @@ never written to a remote or `.git/config`, and errors are redacted.
 external `fleet-net` network; project composes join it to reach
 `fleet-postgres:<port>` etc. The admin ports are loopback-only.
 
+The engine's container is chosen from `database.engine`: `postgres` uses
+`fleet-postgres`, `postgres17` uses `fleet-postgres17` (started through the
+`postgres17` compose profile), `mysql` uses `fleet-mysql`. Roles and databases
+are created/reset on that container, and a project's `database.migrate` command
+runs after `compose up` on every deploy — set it for stacks whose schema lives
+in migrations, and leave it unset only when the schema is restored from a dump.
+
 - The four live projects keep their dedicated Postgres containers in the first
   rollout; no data migration is performed.
 - Demo databases live in the shared engines and persist across teardown/wake.
