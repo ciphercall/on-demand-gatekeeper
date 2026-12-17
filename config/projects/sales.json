@@ -60,12 +60,13 @@
     "engine": "postgres",
     "name": "sales",
     "user": "sales",
+    "migrate": "php artisan migrate --force",
     "seedMode": "never",
     "service": "api"
   },
   "resources": {
-    "memoryMb": 1024,
-    "cpus": 1
+    "memoryMb": 1920,
+    "cpus": 2.25
   },
   "idleTimeoutMs": 7200000,
   "estimatedBuildSeconds": 600,

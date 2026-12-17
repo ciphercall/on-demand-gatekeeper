@@ -61,12 +61,13 @@
     "engine": "mysql",
     "name": "hrm",
     "user": "hrm",
+    "migrate": "php artisan migrate --force",
     "seedMode": "never",
     "service": "api"
   },
   "resources": {
-    "memoryMb": 1024,
-    "cpus": 1
+    "memoryMb": 1536,
+    "cpus": 1.75
   },
   "idleTimeoutMs": 7200000,
   "estimatedBuildSeconds": 480,

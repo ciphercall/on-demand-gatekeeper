@@ -59,12 +59,13 @@
     "engine": "postgres17",
     "name": "attendance",
     "user": "attendance",
+    "migrate": "php artisan migrate --force",
     "seedMode": "never",
     "service": "api"
   },
   "resources": {
-    "memoryMb": 1536,
-    "cpus": 1.5
+    "memoryMb": 2688,
+    "cpus": 3.2
   },
   "idleTimeoutMs": 7200000,
   "estimatedBuildSeconds": 300,
