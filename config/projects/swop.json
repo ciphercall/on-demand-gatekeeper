@@ -2,7 +2,7 @@
   "slug": "swop",
   "name": "SWOP Marketplace",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "swop.ciphercall.dev"
   ],
@@ -15,33 +15,39 @@
   ],
   "publicUrl": "https://swop.ciphercall.dev",
   "repo": {
-    "path": "swop-app-backend",
-    "branch": "main"
+    "path": "swop",
+    "branch": "main",
+    "manage": false
   },
   "compose": {
     "file": "deploy/docker-compose.yml",
     "envFile": "deploy/.env",
     "fleetOverride": "deploy/docker-compose.fleet.yml",
     "projectName": "swop",
-    "service": "app",
+    "service": "api",
     "cwd": "deploy"
   },
   "build": {
     "strategy": "on-first-provision",
     "images": [
-      "swop/app"
+      "swop/api",
+      "swop/web"
     ],
     "gitShaArg": "GIT_SHA",
-    "imagePrefix": "swop"
+    "imagePrefix": "swop",
+    "timeoutMs": 1800000
   },
   "env": {
     "manage": true,
     "template": "deploy/.env.example",
     "generated": [
-      "APP_KEY",
       "JWT_SECRET"
     ],
-    "overrides": {}
+    "overrides": {
+      "APP_URL": "https://swop.ciphercall.dev",
+      "NEXT_PUBLIC_API_URL": "https://swop.ciphercall.dev",
+      "NEXT_PUBLIC_APP_URL": "https://swop.ciphercall.dev"
+    }
   },
   "health": {
     "url": "http://127.0.0.1:8103/api/health",
@@ -55,21 +61,19 @@
     "engine": "mongo",
     "name": "swop_demo",
     "user": "swop_demo",
-    "service": "app",
+    "service": "api",
     "seedMode": "never"
   },
   "resources": {
-    "memoryMb": 1024,
-    "cpus": 1
+    "memoryMb": 1792,
+    "cpus": 2.15
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 900,
   "demo": {
     "enabled": true,
     "env": {
-      "DEMO_MODE": "true",
-      "MAIL_MAILER": "log",
-      "QUEUE_CONNECTION": "sync"
+      "DEMO_MODE": "true"
     }
   },
   "logSources": [

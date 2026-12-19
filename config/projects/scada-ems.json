@@ -51,7 +51,7 @@
     }
   },
   "health": {
-    "url": "http://127.0.0.1:8101/login",
+    "url": "http://127.0.0.1:8101/api/health",
     "expectStatus": 200,
     "readyUrls": [
       "http://127.0.0.1:8101/login",
@@ -78,7 +78,7 @@
     }
   },
   "resources": {
-    "memoryMb": 768,
+    "memoryMb": 1024,
     "cpus": 1
   },
   "idleTimeoutMs": 7200000,
@@ -86,9 +86,7 @@
   "demo": {
     "enabled": true,
     "env": {
-      "DEMO_MODE": "true",
-      "MAIL_MAILER": "log",
-      "QUEUE_CONNECTION": "sync"
+      "DEMO_MODE": "true"
     }
   },
   "logSources": [

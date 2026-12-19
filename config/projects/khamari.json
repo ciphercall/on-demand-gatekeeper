@@ -1,0 +1,80 @@
+{
+  "slug": "khamari",
+  "name": "Khamari Farm Management",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "khamari.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "khamari.ciphercall.dev",
+      "upstreamPort": 8114,
+      "readyUrl": "http://127.0.0.1:8114/"
+    }
+  ],
+  "publicUrl": "https://khamari.ciphercall.dev",
+  "repo": {
+    "path": "khamari",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "khamari",
+    "service": "app",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "khamari/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "khamari"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY"
+    ],
+    "overrides": {
+      "APP_URL": "https://khamari.ciphercall.dev"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8114/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8114/login"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "khamari",
+    "user": "khamari",
+    "migrate": "php artisan migrate --force",
+    "seed": "php artisan db:seed --force",
+    "service": "app",
+    "seedMode": "if-empty"
+  },
+  "resources": {
+    "memoryMb": 1024,
+    "cpus": 1
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 600,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "DEMO_MODE": "true"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/khamari.log"
+  ]
+}

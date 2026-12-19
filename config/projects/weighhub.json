@@ -1,38 +1,40 @@
 {
-  "slug": "peoples-weight-scale",
-  "name": "Peoples Weight Scale (web companion)",
+  "slug": "weighhub",
+  "name": "WeighHub Weight Scale Management",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
-    "peoples-weight-scale.ciphercall.dev"
+    "weighhub.ciphercall.dev"
   ],
   "routes": [
     {
-      "hostname": "peoples-weight-scale.ciphercall.dev",
+      "hostname": "weighhub.ciphercall.dev",
       "upstreamPort": 8107,
       "readyUrl": "http://127.0.0.1:8107/"
     }
   ],
-  "publicUrl": "https://peoples-weight-scale.ciphercall.dev",
+  "publicUrl": "https://weighhub.ciphercall.dev",
   "repo": {
-    "path": "PeoplesWeightScale",
-    "branch": "gazi"
+    "path": "weighhub",
+    "branch": "main",
+    "manage": false
   },
   "compose": {
     "file": "deploy/docker-compose.yml",
     "envFile": "deploy/.env",
     "fleetOverride": "deploy/docker-compose.fleet.yml",
-    "projectName": "peoples-weight-scale",
+    "projectName": "weighhub",
     "service": "app",
     "cwd": "deploy"
   },
   "build": {
     "strategy": "on-first-provision",
     "images": [
-      "peoples-weight-scale/app"
+      "weighhub/app",
+      "weighhub/web"
     ],
     "gitShaArg": "GIT_SHA",
-    "imagePrefix": "peoples-weight-scale"
+    "imagePrefix": "weighhub"
   },
   "env": {
     "manage": true,
@@ -41,7 +43,9 @@
       "APP_KEY",
       "JWT_SECRET"
     ],
-    "overrides": {}
+    "overrides": {
+      "APP_URL": "https://weighhub.ciphercall.dev"
+    }
   },
   "health": {
     "url": "http://127.0.0.1:8107/api/health",
@@ -52,9 +56,9 @@
   },
   "database": {
     "mode": "shared",
-    "engine": "mysql",
-    "name": "peoples_weight_scale_demo",
-    "user": "peoples_weight_scale_demo",
+    "engine": "postgres",
+    "name": "weighhub",
+    "user": "weighhub",
     "migrate": "php artisan migrate --force",
     "seed": "php artisan db:seed --force",
     "service": "app",
@@ -62,19 +66,17 @@
   },
   "resources": {
     "memoryMb": 1024,
-    "cpus": 1
+    "cpus": 1.25
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 300,
   "demo": {
     "enabled": true,
     "env": {
-      "DEMO_MODE": "true",
-      "MAIL_MAILER": "log",
-      "QUEUE_CONNECTION": "sync"
+      "DEMO_MODE": "true"
     }
   },
   "logSources": [
-    "/opt/fleet/logs/access/peoples-weight-scale.log"
+    "/opt/fleet/logs/access/weighhub.log"
   ]
 }

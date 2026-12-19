@@ -2,7 +2,7 @@
   "slug": "hvac-bms",
   "name": "HVAC BMS Control Center",
   "tier": "demo",
-  "enabled": false,
+  "enabled": true,
   "hostnames": [
     "hvac-bms.ciphercall.dev"
   ],
@@ -16,10 +16,11 @@
   "publicUrl": "https://hvac-bms.ciphercall.dev",
   "repo": {
     "path": "bms_control_center",
-    "branch": "main"
+    "branch": "main",
+    "manage": false
   },
   "compose": {
-    "file": "docker/docker-compose.yml",
+    "file": "deploy/docker-compose.yml",
     "envFile": "deploy/.env",
     "fleetOverride": "deploy/docker-compose.fleet.yml",
     "projectName": "hvac-bms",
@@ -29,7 +30,8 @@
   "build": {
     "strategy": "on-first-provision",
     "images": [
-      "hvac-bms/app"
+      "hvac-bms/api",
+      "hvac-bms/web"
     ],
     "gitShaArg": "GIT_SHA",
     "imagePrefix": "hvac-bms"
@@ -38,10 +40,11 @@
     "manage": true,
     "template": "deploy/.env.example",
     "generated": [
-      "APP_KEY",
       "JWT_SECRET"
     ],
-    "overrides": {}
+    "overrides": {
+      "CORS_ORIGIN": "https://hvac-bms.ciphercall.dev"
+    }
   },
   "health": {
     "url": "http://127.0.0.1:8105/api/health",
@@ -55,21 +58,23 @@
     "engine": "mongo",
     "name": "hvac_bms_demo",
     "user": "hvac_bms_demo",
+    "seed": "node dist/seed.js",
     "service": "api",
-    "seedMode": "never"
+    "seedMode": "if-empty",
+    "env": {
+      "MONGO_URI": "mongodb://${dbUser}:${dbPassword}@${dbHost}:${dbPort}/${dbName}?authSource=${dbName}"
+    }
   },
   "resources": {
-    "memoryMb": 1024,
-    "cpus": 1
+    "memoryMb": 1280,
+    "cpus": 1.5
   },
   "idleTimeoutMs": 7200000,
-  "estimatedBuildSeconds": 240,
+  "estimatedBuildSeconds": 300,
   "demo": {
     "enabled": true,
     "env": {
-      "DEMO_MODE": "true",
-      "MAIL_MAILER": "log",
-      "QUEUE_CONNECTION": "sync"
+      "DEMO_MODE": "true"
     }
   },
   "logSources": [
