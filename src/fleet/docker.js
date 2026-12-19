@@ -94,6 +94,7 @@ function createDocker(config, logger) {
         FLEET_PROJECT: project.slug,
         FLEET_IMAGE_PREFIX: project.build.imagePrefix,
         FLEET_IMAGE_TAG: o.imageTag || 'latest',
+        GIT_SHA: o.gitSha || o.imageTag || 'unknown',
       },
       o.env || {}
     );

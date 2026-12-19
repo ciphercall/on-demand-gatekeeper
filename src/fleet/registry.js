@@ -167,6 +167,7 @@ function normalizeProject(raw, defaults, config) {
       images: build.images || [],
       gitShaArg: build.gitShaArg || 'GIT_SHA',
       imagePrefix: build.imagePrefix || slug,
+      timeoutMs: num(build.timeoutMs, 0),
     },
     env,
     health,
