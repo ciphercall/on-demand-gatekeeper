@@ -72,6 +72,10 @@ function createSecrets(config, logger) {
       }
     }
 
+    for (const [key, ref] of Object.entries(project.env.secretRefs || {})) {
+      if (ref) values.set(key, getSecret(sanitizeName(ref)));
+    }
+
     const dbEnv = opts.dbEnv || {};
     for (const [key, value] of Object.entries(dbEnv)) values.set(key, value);
 

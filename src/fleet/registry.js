@@ -143,6 +143,7 @@ function normalizeProject(raw, defaults, config) {
     template: envRaw.template ? resolvePath(repo, envRaw.template) : '',
     file: envRaw.file ? resolvePath(repo, envRaw.file) : compose ? compose.envFile : '',
     generated: envRaw.generated || [],
+    secretRefs: envRaw.secretRefs || {},
     overrides: envRaw.overrides || {},
   };
 

@@ -75,6 +75,7 @@ Required fields for an enabled non-showcase project:
     "manage": true,
     "template": "deploy/.env.example",
     "generated": ["APP_KEY", "JWT_SECRET"],
+    "secretRefs": { "SHARED_SECRET": "shared_secret_file_name" },
     "overrides": {}
   },
   "health": { "url": "http://127.0.0.1:8100/login", "expectStatus": 200 },
