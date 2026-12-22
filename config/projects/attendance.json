@@ -43,8 +43,20 @@
       "APP_KEY",
       "JWT_SECRET"
     ],
+    "secretRefs": {
+      "PCNS_SECRET": "pcns_attendance_secret"
+    },
     "overrides": {
-      "APP_URL": "https://attendance.ciphercall.dev"
+      "APP_URL": "https://attendance.ciphercall.dev",
+      "PCNS_ENABLED": "true",
+      "PCNS_SANDBOX": "false",
+      "PCNS_APP_CODE": "attendance_demo",
+      "PCNS_URL": "https://pcns-attendance.ciphercall.dev",
+      "PCNS_KEY_ID": "bb5700d1-c13a-4e15-b3f2-8a1fa3eb6d18",
+      "PCNS_REVERB_URL": "wss://pcns-attendance.ciphercall.dev",
+      "PCNS_REVERB_KEY": "125197e1628dcce8aee08f7902b14749",
+      "PCNS_FRONTEND_ORIGIN": "https://attendance.ciphercall.dev",
+      "PCNS_ALLOW_HTTP": "false"
     }
   },
   "health": {

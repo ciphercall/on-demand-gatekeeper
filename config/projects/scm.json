@@ -43,9 +43,21 @@
       "APP_KEY",
       "JWT_SECRET"
     ],
+    "secretRefs": {
+      "PCNS_SECRET": "pcns_scm_secret"
+    },
     "overrides": {
       "APP_URL": "https://scm.ciphercall.dev",
-      "FRONTEND_URL": "https://scm.ciphercall.dev"
+      "FRONTEND_URL": "https://scm.ciphercall.dev",
+      "PCNS_ENABLED": "true",
+      "PCNS_SANDBOX": "false",
+      "PCNS_APP_CODE": "scm_demo",
+      "PCNS_URL": "https://pcns-scm.ciphercall.dev",
+      "PCNS_KEY_ID": "7c4b48f7-c053-42e5-b5ad-e015ddc5bf01",
+      "PCNS_REVERB_URL": "wss://pcns-scm.ciphercall.dev",
+      "PCNS_REVERB_KEY": "c00be835c64986409f531f0606c54992",
+      "PCNS_FRONTEND_ORIGIN": "https://scm.ciphercall.dev",
+      "PCNS_ALLOW_HTTP": "false"
     }
   },
   "health": {
