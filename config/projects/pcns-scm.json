@@ -1,0 +1,93 @@
+{
+  "slug": "pcns-scm",
+  "name": "PCNS Hub — SCM Demo",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "pcns-scm.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "pcns-scm.ciphercall.dev",
+      "upstreamPort": 8115,
+      "readyUrl": "http://127.0.0.1:8115/up"
+    }
+  ],
+  "publicUrl": "https://pcns-scm.ciphercall.dev",
+  "repo": {
+    "path": "pcns-scm",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "pcns-scm",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "pcns/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "pcns"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "REVERB_APP_SECRET"
+    ],
+    "secretRefs": {
+      "PCNS_SECRET": "pcns_scm_secret"
+    },
+    "overrides": {
+      "APP_URL": "https://pcns-scm.ciphercall.dev",
+      "WEB_PORT": "8115",
+      "FLEET_SLUG": "pcns-scm",
+      "BROADCAST_CONNECTION": "reverb",
+      "QUEUE_CONNECTION": "database",
+      "CACHE_STORE": "file",
+      "SESSION_DRIVER": "array",
+      "REVERB_HOST": "pcns-scm.ciphercall.dev",
+      "REVERB_PORT": "443",
+      "REVERB_SCHEME": "https",
+      "REVERB_URL": "http://reverb:8080",
+      "REVERB_ALLOWED_ORIGINS": "https://scm.ciphercall.dev",
+      "REVERB_APP_ID": "1",
+      "REVERB_APP_KEY": "c00be835c64986409f531f0606c54992",
+      "PCNS_AUTO_PROVISION": "true",
+      "PCNS_APP_CODE": "scm_demo",
+      "PCNS_APP_NAME": "SCM Demo",
+      "PCNS_BASE_URL": "https://scm.ciphercall.dev",
+      "PCNS_ALLOWED_ORIGINS": "https://scm.ciphercall.dev",
+      "PCNS_KEY_ID": "7c4b48f7-c053-42e5-b5ad-e015ddc5bf01"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8115/up",
+    "expectStatus": 200
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres17",
+    "name": "pcns_scm",
+    "user": "pcns_scm",
+    "migrate": "php artisan migrate --force",
+    "seedMode": "never",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 1280,
+    "cpus": 1.0
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "logSources": [
+    "/opt/fleet/logs/access/pcns-scm.log"
+  ]
+}

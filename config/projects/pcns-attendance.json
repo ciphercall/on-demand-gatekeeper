@@ -1,0 +1,93 @@
+{
+  "slug": "pcns-attendance",
+  "name": "PCNS Hub — Attendance Demo",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "pcns-attendance.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "pcns-attendance.ciphercall.dev",
+      "upstreamPort": 8118,
+      "readyUrl": "http://127.0.0.1:8118/up"
+    }
+  ],
+  "publicUrl": "https://pcns-attendance.ciphercall.dev",
+  "repo": {
+    "path": "pcns-attendance",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "pcns-attendance",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "pcns/app"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "pcns"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "REVERB_APP_SECRET"
+    ],
+    "secretRefs": {
+      "PCNS_SECRET": "pcns_attendance_secret"
+    },
+    "overrides": {
+      "APP_URL": "https://pcns-attendance.ciphercall.dev",
+      "WEB_PORT": "8118",
+      "FLEET_SLUG": "pcns-attendance",
+      "BROADCAST_CONNECTION": "reverb",
+      "QUEUE_CONNECTION": "database",
+      "CACHE_STORE": "file",
+      "SESSION_DRIVER": "array",
+      "REVERB_HOST": "pcns-attendance.ciphercall.dev",
+      "REVERB_PORT": "443",
+      "REVERB_SCHEME": "https",
+      "REVERB_URL": "http://reverb:8080",
+      "REVERB_ALLOWED_ORIGINS": "https://attendance.ciphercall.dev",
+      "REVERB_APP_ID": "1",
+      "REVERB_APP_KEY": "125197e1628dcce8aee08f7902b14749",
+      "PCNS_AUTO_PROVISION": "true",
+      "PCNS_APP_CODE": "attendance_demo",
+      "PCNS_APP_NAME": "Attendance Demo",
+      "PCNS_BASE_URL": "https://attendance.ciphercall.dev",
+      "PCNS_ALLOWED_ORIGINS": "https://attendance.ciphercall.dev",
+      "PCNS_KEY_ID": "bb5700d1-c13a-4e15-b3f2-8a1fa3eb6d18"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8118/up",
+    "expectStatus": 200
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres17",
+    "name": "pcns_attendance",
+    "user": "pcns_attendance",
+    "migrate": "php artisan migrate --force",
+    "seedMode": "never",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 1280,
+    "cpus": 1.0
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 240,
+  "logSources": [
+    "/opt/fleet/logs/access/pcns-attendance.log"
+  ]
+}
