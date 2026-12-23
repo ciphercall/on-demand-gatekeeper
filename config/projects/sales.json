@@ -43,21 +43,14 @@
       "APP_KEY",
       "JWT_SECRET"
     ],
-    "secretRefs": {
-      "PCNS_SECRET": "pcns_sales_secret"
-    },
+    "secretRefs": {},
     "overrides": {
       "APP_URL": "https://sales.ciphercall.dev",
       "FRONTEND_URL": "https://sales.ciphercall.dev",
       "PCNS_ENABLED": "true",
       "PCNS_SANDBOX": "false",
       "PCNS_APP_CODE": "sales_demo",
-      "PCNS_URL": "https://pcns-sales.ciphercall.dev",
-      "PCNS_KEY_ID": "78989939-d807-452b-9d3e-600c037d9d96",
-      "PCNS_REVERB_URL": "wss://pcns-sales.ciphercall.dev",
-      "PCNS_REVERB_KEY": "31833acaf8197ac464c27bdbd6ea99d2",
-      "PCNS_FRONTEND_ORIGIN": "https://sales.ciphercall.dev",
-      "PCNS_ALLOW_HTTP": "false"
+      "PCNS_FRONTEND_ORIGIN": "https://sales.ciphercall.dev"
     }
   },
   "health": {

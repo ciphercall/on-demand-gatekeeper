@@ -41,22 +41,23 @@
     "template": "deploy/.env.example",
     "generated": [
       "APP_KEY",
-      "JWT_SECRET"
+      "JWT_SECRET",
+      "REVERB_APP_SECRET"
     ],
-    "secretRefs": {
-      "PCNS_SECRET": "pcns_attendance_secret"
-    },
+    "secretRefs": {},
     "overrides": {
       "APP_URL": "https://attendance.ciphercall.dev",
       "PCNS_ENABLED": "true",
       "PCNS_SANDBOX": "false",
       "PCNS_APP_CODE": "attendance_demo",
-      "PCNS_URL": "https://pcns-attendance.ciphercall.dev",
-      "PCNS_KEY_ID": "bb5700d1-c13a-4e15-b3f2-8a1fa3eb6d18",
-      "PCNS_REVERB_URL": "wss://pcns-attendance.ciphercall.dev",
-      "PCNS_REVERB_KEY": "125197e1628dcce8aee08f7902b14749",
       "PCNS_FRONTEND_ORIGIN": "https://attendance.ciphercall.dev",
-      "PCNS_ALLOW_HTTP": "false"
+      "REVERB_APP_ID": "1",
+      "REVERB_APP_KEY": "353b3cb934dc4600b39fda903dd25342",
+      "REVERB_HOST": "attendance.ciphercall.dev",
+      "REVERB_PORT": "443",
+      "REVERB_SCHEME": "https",
+      "REVERB_ALLOWED_ORIGINS": "https://attendance.ciphercall.dev",
+      "PCNS_REVERB_INTERNAL_URL": "http://attendance-reverb:8080"
     }
   },
   "health": {

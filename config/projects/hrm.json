@@ -43,9 +43,7 @@
       "APP_KEY",
       "JWT_SECRET"
     ],
-    "secretRefs": {
-      "PCNS_SECRET": "pcns_hrm_secret"
-    },
+    "secretRefs": {},
     "overrides": {
       "APP_URL": "https://hrm.ciphercall.dev",
       "WEB_PORT": "8108",
@@ -53,12 +51,7 @@
       "PCNS_ENABLED": "true",
       "PCNS_SANDBOX": "false",
       "PCNS_APP_CODE": "hrm_demo",
-      "PCNS_URL": "https://pcns-hrm.ciphercall.dev",
-      "PCNS_KEY_ID": "5f037bf2-a22a-410b-8b94-715dcbdca321",
-      "PCNS_REVERB_URL": "wss://pcns-hrm.ciphercall.dev",
-      "PCNS_REVERB_KEY": "04d6c7639624b4843f59a5c38abb8587",
-      "PCNS_FRONTEND_ORIGIN": "https://hrm.ciphercall.dev",
-      "PCNS_ALLOW_HTTP": "false"
+      "PCNS_FRONTEND_ORIGIN": "https://hrm.ciphercall.dev"
     }
   },
   "health": {
