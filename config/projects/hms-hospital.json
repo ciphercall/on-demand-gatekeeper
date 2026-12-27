@@ -1,4 +1,4 @@
-﻿{
+{
     "slug":  "hms-hospital",
     "name":  "HMS Hospital Management",
     "tier":  "demo",
@@ -65,7 +65,7 @@
                      "migrate":  "php artisan migrate --force",
                      "seed":  "php artisan db:seed --force",
                      "service":  "app",
-                     "seedMode":  "if-empty"
+                     "seedMode":  "never"
                  },
     "resources":  {
                       "memoryMb":  1536,

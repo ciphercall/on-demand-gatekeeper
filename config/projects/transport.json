@@ -1,0 +1,85 @@
+{
+  "slug": "transport",
+  "name": "Transport Management ERP",
+  "tier": "demo",
+  "enabled": true,
+  "hostnames": [
+    "transport.ciphercall.dev"
+  ],
+  "routes": [
+    {
+      "hostname": "transport.ciphercall.dev",
+      "upstreamPort": 8115,
+      "readyUrl": "http://127.0.0.1:8115/"
+    }
+  ],
+  "publicUrl": "https://transport.ciphercall.dev",
+  "repo": {
+    "path": "transport",
+    "branch": "main",
+    "manage": false
+  },
+  "compose": {
+    "file": "deploy/docker-compose.yml",
+    "envFile": "deploy/.env",
+    "fleetOverride": "deploy/docker-compose.fleet.yml",
+    "projectName": "transport",
+    "service": "api",
+    "cwd": "deploy"
+  },
+  "build": {
+    "strategy": "on-first-provision",
+    "images": [
+      "transport/app",
+      "transport/web"
+    ],
+    "gitShaArg": "GIT_SHA",
+    "imagePrefix": "transport"
+  },
+  "env": {
+    "manage": true,
+    "template": "deploy/.env.example",
+    "generated": [
+      "APP_KEY",
+      "JWT_SECRET"
+    ],
+    "secretRefs": {},
+    "overrides": {
+      "APP_URL": "https://transport.ciphercall.dev",
+      "FRONTEND_URL": "https://transport.ciphercall.dev",
+      "HRM_SECTOR_SYNC_ENABLED": "false",
+      "PCNS_ENABLED": "false"
+    }
+  },
+  "health": {
+    "url": "http://127.0.0.1:8115/api/health",
+    "expectStatus": 200,
+    "readyUrls": [
+      "http://127.0.0.1:8115/"
+    ]
+  },
+  "database": {
+    "mode": "shared",
+    "engine": "postgres",
+    "name": "transport",
+    "user": "transport",
+    "migrate": "php artisan migrate --force",
+    "seedMode": "if-empty",
+    "service": "api"
+  },
+  "resources": {
+    "memoryMb": 2048,
+    "cpus": 2.5
+  },
+  "idleTimeoutMs": 7200000,
+  "estimatedBuildSeconds": 900,
+  "demo": {
+    "enabled": true,
+    "env": {
+      "MAIL_MAILER": "log"
+    }
+  },
+  "logSources": [
+    "/opt/fleet/logs/access/transport.log"
+  ]
+}
